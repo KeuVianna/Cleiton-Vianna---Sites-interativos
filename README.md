@@ -17,11 +17,22 @@ Para testar localmente: `python3 -m http.server` e abra `http://localhost:8000`.
 | Textos | `index.html` |
 | Cores | variáveis `:root` no topo de `css/style.css` |
 
-## Cidade em camadas
-As 4 camadas ficam em `assets/city/` e são `<img>` dentro de `.layer` no `index.html`. Para usar suas próprias imagens (PNG/WebP/SVG), troque os arquivos ou o `src`. `data-depth` controla o parallax do mouse; `data-zoom` controla o quanto cada camada se aproxima quando a câmera avança no scroll. As camadas 1–2 ficam atrás do nome, 3–4 na frente.
-Para regenerar a cidade de exemplo: `node tools/gerar-cidade.mjs`.
+## Cidade real em 3D (abertura)
+A abertura é uma **foto real com mapa de profundidade**, desenhada em WebGL por `js/cidade3d.js` (sem bibliotecas). Em `assets/cidade/`:
+
+| Arquivo | O que é |
+|---|---|
+| `plano.jpg` | a foto sem as pessoas e os táxis |
+| `profundidade.png` | mapa de profundidade (claro = perto, escuro = longe) |
+| `personagens.png` | pessoas e táxis recortados; andam, "respiram" e piscam com o scroll |
+| `foto.jpg` | a foto original (plano B, se o WebGL não existir ou com movimento reduzido) |
+
+A câmera avança pela rua com paralaxe real por profundidade. O mouse (ou o balanço no celular) mexe a câmera. A chuva, as luzes de neon, a neblina e os reflexos do asfalto molhado são calculados em tempo real, e o scroll acelera a chuva. O título "CLEITON" fica *entre* os prédios: some atrás de quem está mais perto.
+
+**Trocar a cidade:** gere os 4 arquivos para a nova foto (o modelo de profundidade usado foi o Depth Anything V2 Small) e ajuste, no topo de `js/cidade3d.js`, `IMG_ASPECT`, `VP` (ponto de fuga) e a lista `SPRITES` (caixa de cada personagem recortado).
+**Direitos da foto:** confirme que você pode usar a imagem publicamente.
 
 ## Detalhes
-- Celular: sem mouse, o parallax vira balanço suave + deslocamento pelo scroll; os cartões 3D giram conforme passam pelo centro da tela; o cubo 3D se arrasta com o dedo.
-- `prefers-reduced-motion`: sem pin, sem câmera no scroll, texto todo visível, projetos em fila com rolagem lateral nativa.
+- Celular: sem mouse, a câmera balança sozinha e desliza com o scroll; a resolução do WebGL se ajusta sozinha se o aparelho estiver lento; os cartões 3D giram conforme passam pelo centro da tela; o cubo 3D se arrasta com o dedo.
+- `prefers-reduced-motion`: foto estática (sem WebGL), sem pin, sem câmera no scroll, texto todo visível, projetos em fila com rolagem lateral nativa.
 - GSAP 3.15.1 e a fonte Poppins estão em `vendor/` e `assets/fonts/` (nada depende de CDN).

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cleiton Viana — Sites interativos</title>
-  <meta name="claude:search" content="Portfólio interativo de um criador de sites, em português. Abertura com o nome gigante entre camadas de uma cidade futurista à noite, câmera que avança no scroll, cartões de projetos em 3D com rolagem horizontal, mini demonstrações e botões magnéticos de contato. Visual escuro com azul neon, estilo cinematográfico.">
+  <meta name="claude:search" content="Portfólio interativo de um criador de sites, em português. Abertura com uma foto de rua de cidade chuvosa à noite em 3D, com o nome gigante entre os prédios, pessoas, táxis e chuva que se movem conforme o scroll, cartões de projetos em 3D com rolagem horizontal, mini demonstrações e botões magnéticos de contato. Visual escuro com azul neon, estilo cinematográfico.">
   <meta name="description" content="Portfólio de Cleiton Viana, criador de sites interativos: parallax, animações de scroll, 3D e landing pages.">
   <meta name="theme-color" content="#0B0F14">
   <meta property="og:title" content="Cleiton Viana — Sites interativos">
@@ -12,6 +12,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cpath d='M40 22a14 14 0 1 0 0 20' fill='none' stroke='%2338BDF8' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/cidade/plano.jpg" as="image">
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -35,40 +36,18 @@
     <section class="hero" id="abertura" aria-label="Abertura">
       <div class="hero__stage" id="stage">
         <!--
-          CIDADE EM CAMADAS: cada .layer contém uma <img>. Para usar suas próprias
-          imagens, troque os arquivos em assets/city/ (ou o src abaixo).
-          data-depth = quanto a camada se mexe com o mouse/toque.
-          data-zoom  = quanto ela se aproxima quando a câmera avança no scroll.
-          As camadas 1-2 ficam ATRÁS do nome; 3-4 ficam NA FRENTE.
+          CIDADE REAL EM 3D: o WebGL (js/cidade3d.js) usa 4 arquivos de assets/cidade/:
+            plano.jpg         a foto sem as pessoas e os táxis
+            profundidade.png  mapa de profundidade (claro = perto, escuro = longe)
+            personagens.png   pessoas e táxis recortados, que andam com o scroll
+            foto.jpg          a foto original (plano B, se o WebGL não existir)
+          Para trocar a cidade, veja o README.
         -->
-        <div class="sky" aria-hidden="true">
-          <div class="sky__stars"></div>
-          <div class="sky__moon"></div>
-        </div>
+        <img class="hero__photo" src="assets/cidade/foto.jpg" alt="" aria-hidden="true" decoding="async" draggable="false">
+        <canvas class="hero__gl" id="gl" aria-hidden="true"></canvas>
 
-        <div class="layer" data-depth="0.14" data-zoom="1.25" aria-hidden="true">
-          <div class="layer__zoom"><img src="assets/city/camada-1-fundo.svg" alt="" decoding="async" draggable="false"></div>
-        </div>
-        <div class="layer" data-depth="0.3" data-zoom="1.7" aria-hidden="true">
-          <div class="layer__zoom"><img src="assets/city/camada-2-meio.svg" alt="" decoding="async" draggable="false"></div>
-        </div>
+        <h1 class="title" id="title"><span class="sr-only">Cleiton Viana — </span><span aria-hidden="true">CLEITON</span></h1>
 
-        <div class="traffic" id="traffic" aria-hidden="true"></div>
-
-        <div class="layer layer--title" data-depth="0.5" data-zoom="1.9">
-          <div class="layer__zoom">
-            <h1 class="title" id="title"><span class="sr-only">Cleiton Viana — </span><span aria-hidden="true">CLEITON</span></h1>
-          </div>
-        </div>
-
-        <div class="layer" data-depth="0.8" data-zoom="3.2" aria-hidden="true">
-          <div class="layer__zoom"><img src="assets/city/camada-3-perto.svg" alt="" decoding="async" draggable="false"></div>
-        </div>
-        <div class="layer layer--front" data-depth="1.3" data-zoom="6" aria-hidden="true">
-          <div class="layer__zoom"><img src="assets/city/camada-4-frente.svg" alt="" decoding="async" draggable="false"></div>
-        </div>
-
-        <div class="fog" aria-hidden="true"></div>
         <div class="vignette" aria-hidden="true"></div>
         <div class="grain" aria-hidden="true"></div>
 
@@ -283,6 +262,7 @@
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/cidade3d.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

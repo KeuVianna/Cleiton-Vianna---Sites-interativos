@@ -74,18 +74,6 @@
   /* ==========================================================
      Hero: estrelas e texto
      ========================================================== */
-  (function stars() {
-    var el = $(".sky__stars");
-    var s = [], n = 90;
-    for (var i = 0; i < n; i++) {
-      var x = Math.random() * 100, y = Math.random() * 62, a = (0.25 + Math.random() * 0.7).toFixed(2);
-      var r = Math.random() < 0.15 ? 1 : 0;
-      s.push("calc(" + x.toFixed(2) + "vw) calc(" + y.toFixed(2) + "svh) 0 " + r + "px rgba(200,230,255," + a + ")");
-    }
-    el.style.boxShadow = s.join(",");
-    el.style.background = "rgba(200,230,255,.8)";
-  })();
-
   var title = $("#title [aria-hidden]");
   var chars = title.textContent.split("").map(function (c) {
     var sp = document.createElement("span");
@@ -124,105 +112,83 @@
     var cleanups = [];
 
     /* ==========================================================
-       1. ABERTURA — câmera que avança + parallax
+       1. ABERTURA — cidade real em 3D (WebGL) com a câmera no scroll
        ========================================================== */
-    var layers = $$(".layer");
-    var zooms = layers.map(function (l) { return $(".layer__zoom", l); });
+    var hero = $("#abertura"), glCanvas = $("#gl"), photo = $(".hero__photo");
     var veil = document.createElement("div");
     veil.className = "veil";
     $("#stage").appendChild(veil);
 
-    // entrada
-    var intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-    intro
-      .from(".layer img", { opacity: 0, y: 50, duration: 1.6, stagger: 0.18 }, 0)
-      .from(chars, { yPercent: 55, opacity: 0, scale: 1.08, duration: 1.3, stagger: 0.07, clearProps: "transform,opacity" }, 0.5)
-      .from(".hero__role", { opacity: 0, y: 12, duration: 1.2 }, 1.3)
-      .from(".hero__hint", { opacity: 0, duration: 1 }, 1.8);
+    var alive = true, glc = null, heroLive = true, vel = 0;
+    var prog = { p: 0 };
+    var target = { x: 0, y: 0 }, camNow = { x: 0, y: 0 };
 
-    // a câmera: cada camada "se aproxima" com intensidade própria
+    // a câmera avança conforme o scroll (prog.p vai de 0 a 1)
     var cam = gsap.timeline({ defaults: { ease: "none" } });
-    zooms.forEach(function (z, i) {
-      var k = parseFloat(layers[i].dataset.zoom) || 1;
-      cam.to(z, { scale: k, ease: "power2.in" }, 0);
-    });
-    cam
+    cam.to(prog, { p: 1, duration: 1 }, 0)
+      .to(photo, { scale: 1.7, ease: "power2.in", duration: 1 }, 0)          // plano B (sem WebGL)
+      .to(".title", { opacity: 0, y: -40, duration: 0.3, ease: "power1.in" }, 0.35)
       .to(".hero__tag", { opacity: 0, y: -30, duration: 0.14 }, 0)
-      .to(".title", { opacity: 0, duration: 0.2, ease: "power1.in" }, 0.62)
-      .to(".fog", { opacity: 0.5, duration: 0.5 }, 0.3)
-      .to(".sky__moon", { y: 60, scale: 1.4, opacity: 0, duration: 0.7 }, 0.2)
       .to(veil, { opacity: 1, duration: 0.2, ease: "power2.in" }, 0.84);
-    if (!finePointer) {
-      // sem mouse: o scroll também desliza as camadas de lado
-      layers.forEach(function (l, i) {
-        var d = parseFloat(l.dataset.depth) || 0;
-        cam.fromTo(zooms[i], { xPercent: 0 }, { xPercent: (i % 2 ? 1 : -1) * d * 3, ease: "none" }, 0);
-      });
-    }
 
     ScrollTrigger.create({
-      trigger: "#abertura", start: "top top", end: "+=280%",
-      pin: true, scrub: 0.7, animation: cam, anticipatePin: 1
+      trigger: hero, start: "top top", end: "+=300%",
+      pin: true, scrub: 0.8, animation: cam, anticipatePin: 1,
+      onUpdate: function (self) { vel = self.getVelocity(); }
     });
-
-    // parallax do mouse (desktop) ou do toque / movimento suave (celular)
-    var amp = function () { return Math.min(window.innerWidth * 0.028, 46); };
-    var movers = layers.map(function (l) {
-      return {
-        d: parseFloat(l.dataset.depth) || 0,
-        x: gsap.quickTo(l, "x", { duration: 1, ease: "power3.out" }),
-        y: gsap.quickTo(l, "y", { duration: 1, ease: "power3.out" })
-      };
-    });
-    var look = { x: 0, y: 0 };
-    function aim(nx, ny) {
-      look.x = nx; look.y = ny;
-      var a = amp();
-      movers.forEach(function (m) { m.x(-nx * a * m.d); m.y(-ny * a * m.d * 0.55); });
-    }
-    var heroLive = true;
     ScrollTrigger.create({
-      trigger: "#abertura", start: "top bottom", end: "+=300%",
+      trigger: hero, start: "top bottom", end: "+=420%",
       onToggle: function (s) { heroLive = s.isActive; }
     });
+
+    // entrada do plano B (sem WebGL)
+    var introFallback = function () {
+      gsap.from(chars, { yPercent: 55, opacity: 0, scale: 1.08, duration: 1.3, stagger: 0.07, ease: "power3.out", clearProps: "transform,opacity" });
+    };
+    gsap.from(".hero__role", { opacity: 0, y: 12, duration: 1.2, delay: 1.2, ease: "power3.out" });
+    gsap.from(".hero__hint", { opacity: 0, duration: 1, delay: 1.8 });
+
+    // mouse (desktop) ou balanço + scroll (celular)
     ev.on(window, "pointermove", function (e) {
-      if (!heroLive) return;
-      aim((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
+      if (!finePointer && e.pointerType === "touch") return;
+      target.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      target.y = (e.clientY / window.innerHeight - 0.5) * 2;
     }, { passive: true });
-    ev.on(window, "pointerleave", function () { aim(0, 0); });
+    ev.on(window, "pointerleave", function () { target.x = 0; target.y = 0; });
 
-    var drift;
-    if (!finePointer) {
-      // celular: leve balanço contínuo, para a cidade respirar mesmo sem toque
-      var t0 = 0;
-      drift = function (time) {
-        if (!heroLive) return;
-        t0 = time;
-        aim(Math.sin(t0 * 0.35) * 0.7, Math.cos(t0 * 0.27) * 0.5);
-      };
-      gsap.ticker.add(drift);
-      cleanups.push(function () { gsap.ticker.remove(drift); });
-    }
+    var tick = function (time) {
+      if (!glc || !heroLive || document.hidden) return;
+      var tx = target.x, ty = target.y;
+      if (!finePointer) { tx = Math.sin(time * 0.35) * 0.7 + (prog.p - 0.5) * 0.8; ty = Math.cos(time * 0.27) * 0.4; }
+      camNow.x += (tx - camNow.x) * 0.05;
+      camNow.y += (ty - camNow.y) * 0.05;
+      glc.setCam(camNow.x * 0.014, camNow.y * 0.009);
+      glc.setProgress(prog.p);
+      glc.setVelocity(vel);
+      glc.frame(time);
+    };
 
-    // trânsito aéreo entre as camadas
-    var traffic = $("#traffic");
-    var cars = [];
-    for (var c = 0; c < 7; c++) {
-      var car = document.createElement("i");
-      car.className = "car";
-      var w = 40 + Math.random() * 70;
-      car.style.cssText = "width:" + w + "px;top:" + (46 + Math.random() * 30).toFixed(1) + "%;opacity:" + (0.5 + Math.random() * 0.5).toFixed(2);
-      traffic.appendChild(car);
-      var dir = Math.random() < 0.5 ? 1 : -1;
-      if (dir < 0) car.style.transform = "scaleX(-1)";
-      cars.push(gsap.fromTo(car,
-        { x: dir > 0 ? -160 : window.innerWidth + 160 },
-        { x: dir > 0 ? window.innerWidth + 160 : -160, duration: 7 + Math.random() * 9, ease: "none", repeat: -1, delay: -Math.random() * 14 }
-      ));
-    }
-    ScrollTrigger.create({
-      trigger: "#abertura", start: "top bottom", end: "+=120%",
-      onToggle: function (s) { cars.forEach(function (t) { s.isActive ? t.play() : t.pause(); }); }
+    var gen = window.Cidade3D
+      ? window.Cidade3D.init({ canvas: glCanvas, title: "CLEITON", maxDpr: finePointer ? 1.75 : 1.5 })
+      : Promise.resolve(null);
+    gen.then(function (c) {
+      if (!alive) return;
+      if (!c) { introFallback(); return; }
+      glc = c; window.__cidade = c;
+      c.set("titleA", 0);
+      c.setProgress(0);
+      c.renderOnce();
+      hero.classList.add("is-gl");
+      gsap.ticker.add(tick);
+      gsap.to(c.state, { titleA: 1, duration: 2.4, delay: 0.7, ease: "power2.out" });
+      ev.on(window, "resize", function () { c.resize(); });
+    });
+
+    cleanups.push(function () {
+      alive = false;
+      gsap.ticker.remove(tick);
+      hero.classList.remove("is-gl");
+      veil.remove();
     });
 
     /* ==========================================================
@@ -489,9 +455,6 @@
     return function () {
       ev.clear();
       cleanups.forEach(function (fn) { fn(); });
-      cars.forEach(function (t) { t.kill(); });
-      traffic.textContent = "";
-      veil.remove();
     };
   });
 
