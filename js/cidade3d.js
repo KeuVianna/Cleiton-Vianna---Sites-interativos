@@ -8,8 +8,8 @@
   "use strict";
 
   var BASE = "assets/cidade/";
-  var IMG_ASPECT = 736 / 1308;          // largura / altura da foto
-  var VP = [0.5, 0.5];                  // ponto de fuga na foto (0..1)
+  var IMG_ASPECT = 1530 / 2720;          // largura / altura da foto
+  var VP = [0.45, 0.54];                  // ponto de fuga na foto (0..1)
 
   var COMMON = [
     "#version 300 es",
