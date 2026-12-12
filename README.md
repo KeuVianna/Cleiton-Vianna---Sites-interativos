@@ -22,14 +22,12 @@ A abertura é uma **foto real com mapa de profundidade**, desenhada em WebGL por
 
 | Arquivo | O que é |
 |---|---|
-| `plano.jpg` | a foto sem as pessoas e os táxis |
+| `plano.jpg` | a foto (1472×2616; também é o plano B, se o WebGL não existir ou com movimento reduzido) |
 | `profundidade.png` | mapa de profundidade (claro = perto, escuro = longe) |
-| `personagens.png` | pessoas e táxis recortados; andam, "respiram" e piscam com o scroll |
-| `foto.jpg` | a foto original (plano B, se o WebGL não existir ou com movimento reduzido) |
 
-A câmera avança pela rua com paralaxe real por profundidade. O mouse (ou o balanço no celular) mexe a câmera. A chuva, as luzes de neon, a neblina e os reflexos do asfalto molhado são calculados em tempo real, e o scroll acelera a chuva. O título "CLEITON" fica *entre* os prédios: some atrás de quem está mais perto.
+A câmera avança pela rua com paralaxe real por profundidade. As pessoas e os táxis têm profundidade própria, então se separam do fundo na paralaxe. O mouse (ou o balanço no celular) mexe a câmera. A chuva, as luzes de neon, a neblina e os reflexos do asfalto molhado são calculados em tempo real, e o scroll acelera a chuva. O título "CLEITON" fica *entre* os prédios: some atrás de quem está mais perto.
 
-**Trocar a cidade:** gere os 4 arquivos para a nova foto (o modelo de profundidade usado foi o Depth Anything V2 Small) e ajuste, no topo de `js/cidade3d.js`, `IMG_ASPECT`, `VP` (ponto de fuga) e a lista `SPRITES` (caixa de cada personagem recortado).
+**Trocar a cidade:** gere os 2 arquivos para a nova foto (o modelo de profundidade usado foi o Depth Anything V2 Small) e ajuste, no topo de `js/cidade3d.js`, `IMG_ASPECT`) e `VP` (ponto de fuga).
 **Direitos da foto:** confirme que você pode usar a imagem publicamente.
 
 ## Detalhes

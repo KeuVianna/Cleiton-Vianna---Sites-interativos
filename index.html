@@ -36,14 +36,12 @@
     <section class="hero" id="abertura" aria-label="Abertura">
       <div class="hero__stage" id="stage">
         <!--
-          CIDADE REAL EM 3D: o WebGL (js/cidade3d.js) usa 4 arquivos de assets/cidade/:
-            plano.jpg         a foto sem as pessoas e os táxis
+          CIDADE REAL EM 3D: o WebGL (js/cidade3d.js) usa 2 arquivos de assets/cidade/:
+            plano.jpg         a foto (também é o plano B, se o WebGL não existir)
             profundidade.png  mapa de profundidade (claro = perto, escuro = longe)
-            personagens.png   pessoas e táxis recortados, que andam com o scroll
-            foto.jpg          a foto original (plano B, se o WebGL não existir)
-          Para trocar a cidade, veja o README.
+
         -->
-        <img class="hero__photo" src="assets/cidade/foto.jpg" alt="" aria-hidden="true" decoding="async" draggable="false">
+        <img class="hero__photo" src="assets/cidade/plano.jpg" alt="" aria-hidden="true" decoding="async" draggable="false">
         <canvas class="hero__gl" id="gl" aria-hidden="true"></canvas>
 
         <h1 class="title" id="title"><span class="sr-only">Cleiton Viana — </span><span aria-hidden="true">CLEITON</span></h1>

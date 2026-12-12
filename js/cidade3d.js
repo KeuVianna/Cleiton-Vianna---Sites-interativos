@@ -1,7 +1,7 @@
 /* ==========================================================
    Cidade 3D (WebGL2, sem bibliotecas)
    Foto + mapa de profundidade → a câmera entra na rua de verdade.
-   Camadas: plano (foto sem as pessoas/táxis) · título · personagens · chuva.
+   Camadas: foto com profundidade · título · chuva.
    Arquivos em assets/cidade/ (troque pelos seus, mesmas dimensões).
    ========================================================== */
 (function () {
@@ -10,16 +10,6 @@
   var BASE = "assets/cidade/";
   var IMG_ASPECT = 736 / 1308;          // largura / altura da foto
   var VP = [0.5, 0.5];                  // ponto de fuga na foto (0..1)
-
-  // personagens recortados (posição em 0..1 na foto; fx/fy = pés/base)
-  // walk = o quanto "andam" em direção ao ponto de fuga durante o scroll
-  var SPRITES = [
-    { id: "taxiB",   x: 0.8261, y: 0.5321, w: 0.1603, h: 0.0864, depth: 0.206, fx: 0.906, fy: 0.614, walk: 0.050, kind: "car",    ph: 1.7 },
-    { id: "taxiA",   x: 0.6046, y: 0.5329, w: 0.2554, h: 0.1208, depth: 0.217, fx: 0.732, fy: 0.649, walk: 0.075, kind: "car",    ph: 0.4 },
-    { id: "pessoaC", x: 0.3736, y: 0.5099, w: 0.2514, h: 0.2171, depth: 0.374, fx: 0.499, fy: 0.722, walk: 0.060, kind: "person", ph: 2.1 },
-    { id: "pessoaB", x: 0.2201, y: 0.5344, w: 0.1658, h: 0.2309, depth: 0.471, fx: 0.303, fy: 0.761, walk: 0.048, kind: "person", ph: 0.2 },
-    { id: "pessoaA", x: 0.0897, y: 0.5275, w: 0.1535, h: 0.2240, depth: 0.453, fx: 0.166, fy: 0.747, walk: 0.040, kind: "person", ph: 1.2 }
-  ];
 
   var COMMON = [
     "#version 300 es",
@@ -82,35 +72,6 @@
     "  }",
     "  col=mix(col,col*vec3(0.93,1.0,1.08),0.4);",
     "  o=vec4(col,1.0);",
-    "}"
-  ].join("\n");
-
-  var VS_SPRITE = COMMON + [
-    "",
-    "uniform vec4 uBox; uniform float uD; uniform vec2 uAnchor; uniform vec2 uMove; uniform float uMS;",
-    "out vec2 vTex;",
-    "void main(){",
-    "  vec2 c=vec2(float(gl_VertexID&1), float(gl_VertexID>>1));",
-    "  vec2 P0=uBox.xy+c*uBox.zw; vTex=P0;",
-    "  vec2 P=uAnchor+(P0-uAnchor)*uMS+uMove;",
-    "  vec2 outp=uVP+(P-uVP)*S(uD)+uCam*(uD-0.3);",
-    "  vec2 suv=(outp-uCC)/uVis+0.5;",
-    "  gl_Position=vec4(suv.x*2.0-1.0, 1.0-suv.y*2.0, 0.0, 1.0);",
-    "}"
-  ].join("\n");
-
-  var FS_SPRITE = COMMON + [
-    "",
-    "uniform sampler2D uSprites; uniform float uBoost;",
-    "in vec2 vTex; out vec4 o;",
-    "void main(){",
-    "  vec4 s=texture(uSprites,vTex);",
-    "  vec3 c=s.a>0.001? s.rgb/s.a : vec3(0.0);",
-    "  vec3 bl=textureLod(uSprites,vTex,3.0).rgb;",
-    "  c+=max(bl-0.25,0.0)*0.6;",
-    "  c=lights(c,vTex,uBoost);",
-    "  c=mix(c,c*vec3(0.93,1.0,1.08),0.4);",
-    "  o=vec4(c*s.a,s.a);",
     "}"
   ].join("\n");
 
@@ -215,16 +176,14 @@
 
     var fontReady = (document.fonts && document.fonts.load) ? document.fonts.load("800 200px Poppins").catch(function () {}) : Promise.resolve();
     return Promise.all([
-      loadImg(BASE + "plano.jpg"), loadImg(BASE + "profundidade.png"), loadImg(BASE + "personagens.png"), fontReady
+      loadImg(BASE + "plano.jpg"), loadImg(BASE + "profundidade.png"), fontReady
     ]).then(function (r) {
       var pPlate = program(gl, VS_FULL, FS_PLATE, "plate");
-      var pSprite = program(gl, VS_SPRITE, FS_SPRITE, "sprite");
       var pRain = program(gl, VS_FULL, FS_RAIN, "rain");
-      if (!pPlate || !pSprite || !pRain) return null;
+      if (!pPlate || !pRain) return null;
 
       var tPlate = tex(gl, r[0], { mip: true });
       var tDepth = tex(gl, r[1], {});
-      var tSprites = tex(gl, r[2], { mip: true, premult: true });
       var title = makeTitle(opts.title || "CLEITON");
       var tTitle = tex(gl, title.canvas, { mip: true, premult: true });
       var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -285,35 +244,8 @@
         setU1(pPlate.u, "uHaze", st.haze);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-        // 2) personagens (pessoas e táxis) andando com o scroll
-        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.useProgram(pSprite.p);
-        common(pSprite.u);
-        bindTex(0, tSprites, pSprite.u.uSprites);
-        var p = st.p;
-        for (var i = 0; i < SPRITES.length; i++) {
-          var s = SPRITES[i], u = pSprite.u;
-          var walk = p * s.walk * 2.3;                       // fração do caminho até o ponto de fuga
-          var mx = (VP[0] - s.fx) * walk, my = (VP[1] - s.fy) * walk;
-          var bob = 0, sway = 0, boost = 1;
-          if (s.kind === "person") {
-            var step = Math.sin((p * 150 + s.ph * 3) * 3.14159);
-            bob = -Math.abs(step) * 0.0022 * (1 - p * 0.5);
-            sway = Math.sin(st.t * 1.4 + s.ph) * 0.0005 + step * 0.0007;
-          } else {
-            bob = Math.sin(st.t * 9 + s.ph * 5) * 0.00018;       // motor em marcha lenta
-            boost = 1.6 + 0.8 * Math.sin(p * 40 + s.ph);          // luz de freio pulsando
-          }
-          gl.uniform4f(u.uBox, s.x, s.y, s.w, s.h);
-          setU1(u, "uD", s.depth);
-          setU2(u, "uAnchor", s.fx, s.fy);
-          setU2(u, "uMove", mx + sway, my + bob);
-          setU1(u, "uMS", 1 - walk * 0.55);
-          setU1(u, "uBoost", boost);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        }
-
-        // 3) chuva
+        // 2) chuva
+        gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE);
         gl.useProgram(pRain.p);
         common(pRain.u);
