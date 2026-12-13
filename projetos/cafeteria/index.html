@@ -62,15 +62,23 @@ img,svg{display:block}
 .facts div{display:grid}
 .facts b{font-family:var(--serif);font-weight:400;font-size:34px;color:var(--cream)}
 .facts span{font-size:13px;color:rgba(244,234,220,.6)}
-#cup3d{position:relative;height:min(78vh,720px);cursor:grab;touch-action:pan-y}
-#cup3d:active{cursor:grabbing}
-#cup3d canvas{width:100%!important;height:100%!important;display:block}
-#cup3d .tip{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font-size:13px;color:rgba(244,234,220,.55);white-space:nowrap;pointer-events:none}
-#cup3d.no-gl{background:radial-gradient(circle at 50% 55%,var(--caramel) 0 22%,transparent 23%)}
+/* palco 3D: um canvas fixo desenha a xícara, o copo e o grão dentro destes blocos */
+.cupbox{position:relative}
+#cup3d{position:relative;height:min(60vh,600px);margin-top:40px;cursor:grab;touch-action:pan-y}
+#cup3d.drawing{touch-action:none}
+.no-gl #cup3d{background:radial-gradient(circle at 50% 55%,var(--caramel) 0 22%,transparent 23%)}
+.arts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:-10px;position:relative;z-index:6}
+.arts button{border:1px solid rgba(244,234,220,.22);background:rgba(26,15,10,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:rgba(244,234,220,.85);border-radius:999px;padding:9px 15px;font-size:14px;min-height:42px;transition:.2s}
+.arts button:hover{border-color:var(--caramel-2);color:var(--cream)}
+.arts button[aria-pressed=true]{background:var(--cream);color:var(--esp);border-color:var(--cream)}
+.arts .tip{width:100%;text-align:center;font-size:13px;color:rgba(244,234,220,.5);margin-top:4px}
+.no-gl .arts{display:none}
+.stage3d{pointer-events:none}
 
 /* faixa */
 .ticker{background:var(--caramel);color:var(--esp);overflow:hidden;white-space:nowrap;padding:16px 0;font-family:var(--serif);font-size:26px}
-.ticker div{display:inline-flex;gap:40px;animation:tick 32s linear infinite;padding-right:40px}
+.ticker div{display:inline-flex;gap:40px;padding-right:40px;will-change:transform}
+.no-js .ticker div,.no-gl .ticker div{animation:tick 32s linear infinite}
 .ticker span::after{content:"✦";margin-left:40px;font-size:16px;vertical-align:middle}
 @keyframes tick{to{transform:translateX(-50%)}}
 
@@ -86,6 +94,10 @@ section{padding:120px 0}
 .stage .price{position:absolute;top:26px;left:28px;font-family:var(--serif);font-size:44px}
 .stage .price small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted)}
 .stage .name{position:absolute;bottom:26px;left:28px;right:28px;font-size:15px;color:var(--muted)}
+.gl .stage .glass{display:none}
+#glass3d{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
+.no-gl #glass3d{display:none}
+.stage .hint{position:absolute;right:24px;top:30px;font-size:13px;color:var(--muted)}
 .glass{position:relative;width:220px;height:300px;transition:width .5s cubic-bezier(.3,.7,.4,1.2),height .5s cubic-bezier(.3,.7,.4,1.2)}
 .glass[data-size=P]{width:180px;height:240px}
 .glass[data-size=G]{width:250px;height:340px}
@@ -120,9 +132,53 @@ section{padding:120px 0}
 
 /* cardápio */
 .menu-sec{background:var(--cream)}
-.tabs{display:flex;gap:8px;margin-bottom:40px;flex-wrap:wrap}
-.tab{border:0;background:transparent;font-size:17px;padding:10px 20px;border-radius:999px;color:var(--muted)}
-.tab[aria-selected=true]{background:var(--esp);color:var(--cream)}
+.tabs{position:relative;display:inline-flex;gap:4px;margin-bottom:40px;padding:5px;border-radius:999px;background:rgba(36,22,15,.06)}
+.tabs .ind{position:absolute;top:5px;bottom:5px;left:0;border-radius:999px;background:var(--esp);transition:transform .45s cubic-bezier(.3,.7,.2,1.15),width .45s cubic-bezier(.3,.7,.2,1.15)}
+.tab{position:relative;z-index:1;border:0;background:transparent;font-size:17px;padding:10px 20px;border-radius:999px;color:var(--muted);transition:color .3s}
+.tab[aria-selected=true]{color:var(--cream)}
+.item{position:relative}
+.item::before{content:"";position:absolute;inset:0 -18px;border-radius:16px;background:rgba(200,137,77,.1);opacity:0;transition:opacity .25s;pointer-events:none}
+.item:hover::before{opacity:1}
+.preview{position:fixed;left:0;top:0;z-index:20;width:220px;height:220px;border-radius:22px;overflow:hidden;pointer-events:none;opacity:0;scale:.6;transition:opacity .25s,scale .35s cubic-bezier(.3,.7,.4,1.4);box-shadow:0 30px 60px -20px rgba(26,15,10,.55)}
+.preview.on{opacity:1;scale:1}
+.preview img{width:100%;height:100%;object-fit:cover}
+.preview span{display:none}
+/* fotos geradas por IA: até o arquivo existir, mostra um cartão com o nome */
+.ph{position:relative;overflow:hidden;background:linear-gradient(135deg,#3B2418,#7A4B2A 55%,#C8894D)}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.ph--empty img{display:none}
+.ph--empty span,.ph--empty figcaption{display:grid}
+.ph--empty::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 30% 20%,rgba(255,240,220,.25),transparent),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 10px,transparent 10px 20px)}
+.preview.ph--empty span{display:grid;position:absolute;inset:0;place-items:end start;padding:18px;color:var(--cream);font-family:var(--serif);font-size:22px;line-height:1.1;z-index:1}
+.place{background:var(--paper);padding-bottom:60px}
+.gallery{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(20px,calc((100% - 1200px)/2)) 30px;scrollbar-width:none;cursor:grab}
+.gallery::-webkit-scrollbar{display:none}
+.gallery.dragging{cursor:grabbing;scroll-snap-type:none}
+.gallery.dragging .shot{pointer-events:none}
+.shot{flex:none;width:min(420px,78vw);aspect-ratio:4/5;border-radius:28px;scroll-snap-align:center;margin:0;transition:transform .5s cubic-bezier(.3,.7,.4,1)}
+.shot:nth-child(even){aspect-ratio:4/4.4;align-self:end}
+.shot:hover img{transform:scale(1.06)}
+.shot::before{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(255,240,220,.22),transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
+.shot:hover::before{opacity:1}
+.shot figcaption{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:22px;color:var(--cream);background:linear-gradient(transparent,rgba(26,15,10,.75));display:grid;gap:2px}
+.shot figcaption b{font-family:var(--serif);font-weight:400;font-size:24px}
+.shot figcaption small{font-size:13px;opacity:.75}
+.drag-hint{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.drag-hint i{width:40px;height:1px;background:currentColor}
+.plan{width:100%;height:auto;border-radius:18px;background:#F3E9DC;margin-bottom:6px}
+.plan .wall{fill:none;stroke:#C9B49A;stroke-width:3}
+.plan .lbl{font-size:11px;fill:#9A8470;letter-spacing:.08em;text-transform:uppercase}
+.tb{cursor:pointer;outline:none}
+.tb .top{fill:#fff;stroke:#C9B49A;stroke-width:2;transition:fill .25s,stroke .25s}
+.tb .seat{fill:#E6D6C2;transition:fill .25s,transform .3s}
+.tb text{font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none}
+.tb:hover .top,.tb:focus-visible .top{stroke:var(--caramel);stroke-width:3}
+.tb.on .top{fill:var(--esp);stroke:var(--esp)}
+.tb.on text{fill:var(--cream)}
+.tb.on .seat{fill:var(--caramel)}
+.tb.busy{cursor:not-allowed;opacity:.4}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:6px 70px}
 .item{display:grid;grid-template-columns:auto 1fr auto auto;align-items:baseline;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);animation:up .5s both}
 .item h3{font-size:24px}
@@ -138,6 +194,13 @@ section{padding:120px 0}
 .roast{background:var(--esp);color:var(--cream)}
 .roast .head p{color:rgba(244,234,220,.65)}
 .roast-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.beanbox{position:relative;height:min(520px,70vh)}
+#bean3d{position:absolute;inset:0;cursor:grab;touch-action:pan-y;display:grid;place-items:center}
+.gl #bean3d .bean-big{visibility:hidden}
+#bean3d small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:13px;color:rgba(244,234,220,.45)}
+.crack{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:var(--serif);font-size:30px;color:var(--caramel-2);opacity:0;pointer-events:none;white-space:nowrap;z-index:6}
+.crack.on{animation:crack 1.4s cubic-bezier(.2,.7,.2,1)}
+@keyframes crack{0%{opacity:0;transform:translate(-50%,16px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.08)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
 .bean-big{width:min(380px,80%);margin:auto;filter:drop-shadow(0 40px 50px rgba(0,0,0,.5));transition:transform .2s}
 .range{width:100%;margin:30px 0 10px;appearance:none;height:10px;border-radius:5px;background:linear-gradient(90deg,#C49A6C,#8A5530,#4A2716,#1E100A);outline:none}
 .range::-webkit-slider-thumb{appearance:none;width:30px;height:30px;border-radius:50%;background:var(--cream);border:5px solid var(--caramel);cursor:grab}
@@ -199,12 +262,15 @@ footer a{color:var(--caramel-2)}
   .nav nav{display:none}
   .nav .wrap{justify-content:space-between}
   .hero .wrap{grid-template-columns:1fr;padding-top:100px;gap:0}
-  #cup3d{height:56vh;order:-1;margin-top:-10px}
+  .cupbox{order:-1;margin-top:-10px}
+  #cup3d{height:52vh}
+  .beanbox{height:380px}
   .hero h1{font-size:clamp(46px,13vw,72px)}
   .facts{gap:24px;margin-top:36px}
   section{padding:80px 0}
   .builder,.roast-grid,.visit,.menu{grid-template-columns:1fr}
-  .stage{min-height:0;padding:120px 0 80px}
+  .stage{min-height:480px;padding:0}
+  .stage .hint{display:none}
   .stage .price{font-size:36px}
   .menu{gap:0}
   form{grid-template-columns:1fr}
@@ -243,7 +309,17 @@ footer a{color:var(--caramel-2)}
           <div><b>7h</b><span>abrimos cedo</span></div>
         </div>
       </div>
-      <div id="cup3d" aria-label="Xícara de café em 3D. Arraste para girar."><span class="tip">arraste para girar a xícara</span></div>
+      <div class="cupbox">
+        <div id="cup3d" data-cursor="girar" role="img" aria-label="Xícara de café em 3D com latte art. Arraste para girar e desenhe no café."></div>
+        <div class="arts" role="group" aria-label="Latte art">
+          <button type="button" data-art="tulipa" aria-pressed="true">Tulipa</button>
+          <button type="button" data-art="coracao" aria-pressed="false">Coração</button>
+          <button type="button" data-art="roseta" aria-pressed="false">Roseta</button>
+          <button type="button" data-art="limpar" aria-pressed="false">Limpar</button>
+          <button type="button" id="drawBtn" aria-pressed="false">✍ Desenhar</button>
+          <p class="tip" id="cupTip">desenhe no café com o mouse · arraste a borda para girar · toque nos grãos</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -266,6 +342,8 @@ footer a{color:var(--caramel-2)}
               <div class="dust"></div>
             </div>
           </div>
+          <div id="glass3d" data-cursor="girar" aria-hidden="true"></div>
+          <span class="hint">arraste para girar</span>
           <p class="name" id="drinkName">Espresso · Médio</p>
         </div>
         <div class="opts" data-reveal>
@@ -302,12 +380,18 @@ footer a{color:var(--caramel-2)}
         <p>A torra muda tudo. Arraste e veja o que acontece com o sabor.</p>
       </div>
       <div class="roast-grid">
-        <svg class="bean-big" id="bean" viewBox="0 0 200 260" aria-hidden="true" data-reveal>
+        <div class="beanbox" data-reveal>
+        <span class="crack" id="crackLbl" aria-hidden="true"></span>
+        <div id="bean3d" data-cursor="girar">
+        <svg class="bean-big" id="bean" viewBox="0 0 200 260" aria-hidden="true">
           <defs><radialGradient id="bg" cx="38%" cy="30%" r="80%"><stop offset="0" id="s1" stop-color="#9A6038"/><stop offset="1" id="s2" stop-color="#3A1E10"/></radialGradient></defs>
           <ellipse cx="100" cy="130" rx="86" ry="120" fill="url(#bg)"/>
           <path d="M92 14c-26 40 30 80 6 120s24 70 10 112" stroke="rgba(0,0,0,.45)" stroke-width="9" fill="none" stroke-linecap="round"/>
           <ellipse cx="68" cy="70" rx="18" ry="34" fill="rgba(255,255,255,.14)" transform="rotate(-18 68 70)"/>
         </svg>
+        <small>arraste para girar o grão</small>
+        </div>
+        </div>
         <div data-reveal>
           <input class="range" type="range" min="0" max="100" value="45" id="roast" aria-label="Nível de torra">
           <div class="scale"><span>Clara</span><span>Média</span><span>Média-escura</span><span>Escura</span></div>
@@ -316,6 +400,24 @@ footer a{color:var(--caramel-2)}
           <div class="bars" id="bars"></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- O LUGAR -->
+  <section class="place" id="lugar" aria-labelledby="t6">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><p class="eyebrow">O lugar</p><h2 id="t6">Luz de manhã, cheiro de torra.</h2></div>
+        <p class="drag-hint"><i></i>arraste para o lado</p>
+      </div>
+    </div>
+    <div class="gallery" id="gallery" data-cursor="arraste">
+      <figure class="shot ph"><img data-photo src="img/salao.jpg" alt="Salão da cafeteria com mesas de madeira e luz da manhã" loading="lazy" draggable="false"><figcaption><b>O salão</b><small>32 lugares, luz natural</small></figcaption></figure>
+      <figure class="shot ph"><img data-photo src="img/balcao.jpg" alt="Balcão com máquina de espresso" loading="lazy" draggable="false"><figcaption><b>O balcão</b><small>espresso e coados na hora</small></figcaption></figure>
+      <figure class="shot ph"><img data-photo src="img/torrador.jpg" alt="Torrador de café com grãos girando" loading="lazy" draggable="false"><figcaption><b>O torrador</b><small>lotes de 5 kg, toda terça</small></figcaption></figure>
+      <figure class="shot ph"><img data-photo src="img/barista.jpg" alt="Mãos de barista despejando leite e formando latte art" loading="lazy" draggable="false"><figcaption><b>Latte art</b><small>cada xícara, um desenho</small></figcaption></figure>
+      <figure class="shot ph"><img data-photo src="img/varanda.jpg" alt="Varanda com plantas e mesas ao ar livre" loading="lazy" draggable="false"><figcaption><b>A varanda</b><small>para quem gosta de ar livre</small></figcaption></figure>
+      <figure class="shot ph"><img data-photo src="img/graos.jpg" alt="Grãos de café recém-torrados em uma bandeja" loading="lazy" draggable="false"><figcaption><b>Os grãos</b><small>do sul da Bahia</small></figcaption></figure>
     </div>
   </section>
 
@@ -339,6 +441,16 @@ footer a{color:var(--caramel-2)}
             <label>Dia<input required type="date" name="dia" id="resDate"></label>
             <label>Horário<select name="hora" id="resTime"></select></label>
             <label class="full">Pessoas<select name="pessoas"><option>1 pessoa</option><option selected>2 pessoas</option><option>3 pessoas</option><option>4 pessoas</option><option>5 ou mais</option></select></label>
+            <div class="full" style="grid-column:1/-1">
+              <p style="font-size:14px;font-weight:500;margin-bottom:6px">Escolha a mesa</p>
+              <p class="legend"><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #C9B49A"></i>livre</span><span><i style="background:var(--esp)"></i>sua</span><span><i style="background:#C9B49A;opacity:.5"></i>ocupada</span></p>
+              <svg class="plan" id="plan" viewBox="0 0 440 350" role="group" aria-label="Mapa das mesas">
+                <rect class="wall" x="10" y="10" width="420" height="330" rx="14"/>
+                <path class="wall" d="M10 240h230M330 240h100" />
+                <text class="lbl" x="22" y="32">janela</text><text class="lbl" x="22" y="258">varanda</text><text class="lbl" x="350" y="258">balcão</text>
+              </svg>
+            </div>
+            <label class="full">Mesa<input name="mesa" id="tableSel" readonly placeholder="Toque numa mesa no mapa" required></label>
             <button class="btn btn--dark full" style="grid-column:1/-1;justify-content:center">Confirmar reserva</button>
             <p class="ok" id="resOk" role="status"></p>
           </form>
@@ -367,6 +479,7 @@ footer a{color:var(--caramel-2)}
   </aside>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="preview ph" id="preview" aria-hidden="true"><img alt=""><span></span></div>
 
 <script>
 {
@@ -431,6 +544,8 @@ function render() {
   $('#price').textContent = brl(unitPrice() * state.qty);
   $('#drinkName').textContent = (state.qty > 1 ? state.qty + '× ' : '') + drinkName();
   $('#qty').textContent = state.qty;
+  window.__drink = { base: state.base, milk: state.milk, extra: [...state.extra], size: state.size };
+  dispatchEvent(new CustomEvent('drink', { detail: window.__drink }));
 }
 $('#qMinus').onclick = () => { state.qty = Math.max(1, state.qty - 1); render(); };
 $('#qPlus').onclick = () => { state.qty = Math.min(9, state.qty + 1); render(); };
@@ -444,13 +559,14 @@ function paintCart() {
   $('#lines').innerHTML = cart.length ? cart.map((l, i) => `<li><div>${l.qty}× ${l.name}<small>${brl(l.unit)} cada</small></div><b>${brl(l.unit * l.qty)}</b><button type="button" data-rm="${i}" aria-label="Remover">✕</button></li>`).join('') : '<li class="empty">Seu pedido está vazio. Monte um café ou escolha no cardápio.</li>';
   $('#total').textContent = brl(cart.reduce((s, l) => s + l.unit * l.qty, 0));
 }
-function addLine(name, unit, qty = 1) {
+function addLine(name, unit, qty = 1, from) {
+  dispatchEvent(new CustomEvent('cart-add', { detail: { from } }));
   const same = cart.find((l) => l.name === name);
   same ? (same.qty += qty) : cart.push({ name, unit, qty });
   paintCart();
   toast(`${qty}× ${name} no pedido`);
 }
-$('#addBtn').onclick = () => { addLine(drinkName(), unitPrice(), state.qty); state.qty = 1; render(); };
+$('#addBtn').onclick = () => { addLine(drinkName(), unitPrice(), state.qty, $('#addBtn')); state.qty = 1; render(); };
 $('#lines').onclick = (e) => { const b = e.target.closest('[data-rm]'); if (b) { cart.splice(+b.dataset.rm, 1); paintCart(); } };
 const drawer = $('#drawer');
 const openBag = (v) => { drawer.classList.toggle('on', v); drawer.setAttribute('aria-hidden', String(!v)); if (v) $('#closeBag').focus(); };
@@ -462,33 +578,41 @@ $('#checkout').onclick = () => { if (!cart.length) return toast('Adicione algo a
 /* ---------- cardápio ---------- */
 const MENU = {
   'Cafés': [
-    ['Espresso da casa', 7, 'Blend de Piatã e Barra do Choça, torra média. Doce e encorpado.'],
-    ['Coado na V60', 12, 'Escolha a origem do dia. Preparado na hora, sem pressa.', 'Favorito'],
-    ['Cappuccino', 13, 'Espresso, leite vaporizado e espuma fina, com canela se quiser.'],
-    ['Cold brew com tônica', 16, 'Extraído a frio por 18 horas, com tônica e casca de laranja.'],
-    ['Mocha', 15, 'Espresso, chocolate 70% e leite. Para dias nublados.'],
-    ['Affogato', 17, 'Uma bola de sorvete de creme afogada num espresso duplo.']
+    ['Espresso da casa', 7, 'Blend de Piatã e Barra do Choça, torra média. Doce e encorpado.', '', 'espresso'],
+    ['Coado na V60', 12, 'Escolha a origem do dia. Preparado na hora, sem pressa.', 'Favorito', 'v60'],
+    ['Cappuccino', 13, 'Espresso, leite vaporizado e espuma fina, com canela se quiser.', '', 'cappuccino'],
+    ['Cold brew com tônica', 16, 'Extraído a frio por 18 horas, com tônica e casca de laranja.', '', 'coldbrew'],
+    ['Mocha', 15, 'Espresso, chocolate 70% e leite. Para dias nublados.', '', 'mocha'],
+    ['Affogato', 17, 'Uma bola de sorvete de creme afogada num espresso duplo.', '', 'affogato']
   ],
   'Comidinhas': [
-    ['Pão de queijo', 6, 'Com queijo da Serra, sai do forno a cada hora.', 'Favorito'],
-    ['Tostex de parma', 22, 'Pão de fermentação natural, parma, muçarela e rúcula.'],
-    ['Croissant na manteiga', 11, 'Folhado, assado de manhã cedo.'],
-    ['Torrada com abacate', 19, 'Abacate, limão, pimenta-do-reino e ovo pochê.']
+    ['Pão de queijo', 6, 'Com queijo da Serra, sai do forno a cada hora.', 'Favorito', 'pao-de-queijo'],
+    ['Tostex de parma', 22, 'Pão de fermentação natural, parma, muçarela e rúcula.', '', 'tostex'],
+    ['Croissant na manteiga', 11, 'Folhado, assado de manhã cedo.', '', 'croissant'],
+    ['Torrada com abacate', 19, 'Abacate, limão, pimenta-do-reino e ovo pochê.', '', 'torrada']
   ],
   'Doces': [
-    ['Bolo de fubá cremoso', 10, 'A receita da avó da casa, servido morno.'],
-    ['Cookie de chocolate', 9, 'Casquinha crocante e meio mole por dentro.', 'Novo'],
-    ['Torta de limão', 14, 'Base amanteigada, creme azedinho e merengue maçaricado.'],
-    ['Brownie com nozes', 12, 'Denso, com chocolate meio amargo.']
+    ['Bolo de fubá cremoso', 10, 'A receita da avó da casa, servido morno.', '', 'bolo'],
+    ['Cookie de chocolate', 9, 'Casquinha crocante e meio mole por dentro.', 'Novo', 'cookie'],
+    ['Torta de limão', 14, 'Base amanteigada, creme azedinho e merengue maçaricado.', '', 'torta'],
+    ['Brownie com nozes', 12, 'Denso, com chocolate meio amargo.', '', 'brownie']
   ]
 };
 const tabs = $('#tabs'); let cur = 'Cafés';
+tabs.innerHTML = '<i class="ind" aria-hidden="true"></i>' + Object.keys(MENU).map((k) => `<button class="tab" role="tab" aria-selected="${k === cur}">${k}</button>`).join('');
+function moveInd() {
+  const on = tabs.querySelector('[aria-selected=true]'), ind = tabs.querySelector('.ind');
+  ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft}px)`;
+}
 function paintMenu() {
-  tabs.innerHTML = Object.keys(MENU).map((k) => `<button class="tab" role="tab" aria-selected="${k === cur}">${k}</button>`).join('');
-  $('#menu').innerHTML = MENU[cur].map(([n, p, d, tag], i) => `<div class="item" style="animation-delay:${i * 50}ms"><h3>${n}${tag ? `<span class="tag">${tag}</span>` : ''}</h3><i></i><b>${brl(p)}</b><button type="button" class="plus" data-i="${i}" aria-label="Adicionar ${n} ao pedido">+</button><p>${d}</p></div>`).join('');
+  tabs.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.textContent === cur)));
+  moveInd();
+  $('#menu').innerHTML = MENU[cur].map(([n, p, d, tag, img], i) => `<div class="item" data-img="img/menu-${img}.jpg" style="animation-delay:${i * 50}ms"><h3>${n}${tag ? `<span class="tag">${tag}</span>` : ''}</h3><i></i><b>${brl(p)}</b><button type="button" class="plus" data-i="${i}" aria-label="Adicionar ${n} ao pedido">+</button><p>${d}</p></div>`).join('');
 }
 tabs.onclick = (e) => { const b = e.target.closest('.tab'); if (b) { cur = b.textContent; paintMenu(); } };
-$('#menu').onclick = (e) => { const b = e.target.closest('.plus'); if (!b) return; const [n, p] = MENU[cur][+b.dataset.i]; addLine(n, p); };
+addEventListener('resize', moveInd);
+document.fonts && document.fonts.ready.then(moveInd);
+$('#menu').onclick = (e) => { const b = e.target.closest('.plus'); if (!b) return; const [n, p] = MENU[cur][+b.dataset.i]; addLine(n, p, 1, b); };
 paintMenu();
 
 /* ---------- torra ---------- */
@@ -542,13 +666,13 @@ $('#resForm').addEventListener('submit', (e) => {
   const f = new FormData(e.target);
   const [y, m, dd] = f.get('dia').split('-');
   const ok = $('#resOk');
-  ok.textContent = `Pronto, ${f.get('nome').split(' ')[0]}! Mesa para ${f.get('pessoas')} em ${dd}/${m}, às ${f.get('hora')}. (Reserva de demonstração.)`;
+  ok.textContent = `Pronto, ${f.get('nome').split(' ')[0]}! ${f.get('mesa')}, para ${f.get('pessoas')} em ${dd}/${m}, às ${f.get('hora')}. (Reserva de demonstração.)`;
   ok.classList.add('on');
 });
 
 render(); paintCart();
 }
 </script>
-<script type="module" src="cup.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
