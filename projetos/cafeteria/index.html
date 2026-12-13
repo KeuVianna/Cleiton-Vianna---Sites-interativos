@@ -149,6 +149,7 @@ section{padding:120px 0}
 .ph--empty img{display:none}
 .ph--empty span,.ph--empty figcaption{display:grid}
 .ph--empty::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 30% 20%,rgba(255,240,220,.25),transparent),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 10px,transparent 10px 20px)}
+.preview.ph{position:fixed}
 .preview.ph--empty span{display:grid;position:absolute;inset:0;place-items:end start;padding:18px;color:var(--cream);font-family:var(--serif);font-size:22px;line-height:1.1;z-index:1}
 .place{background:var(--paper);padding-bottom:60px}
 .gallery{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(20px,calc((100% - 1200px)/2)) 30px;scrollbar-width:none;cursor:grab}
@@ -189,6 +190,16 @@ section{padding:120px 0}
 .plus:hover{background:var(--esp);color:var(--cream)}
 .item .tag{font-size:11px;font-weight:600;background:var(--caramel);color:var(--esp);padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle;font-family:var(--sans)}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
+.item .thumb{display:none}
+@media (hover:none){
+  .item{grid-template-columns:72px 1fr auto auto;column-gap:14px}
+  .item>i{display:none}
+  .item h3{font-size:21px}
+  .item .thumb{display:block;grid-row:1/3;align-self:center;width:72px;height:72px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#3B2418,#C8894D)}
+  .item .thumb img{width:100%;height:100%;object-fit:cover}
+  .item p{grid-column:2/-1}
+  .item::before{display:none}
+}
 
 /* torra */
 .roast{background:var(--esp);color:var(--cream)}
@@ -607,7 +618,7 @@ function moveInd() {
 function paintMenu() {
   tabs.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.textContent === cur)));
   moveInd();
-  $('#menu').innerHTML = MENU[cur].map(([n, p, d, tag, img], i) => `<div class="item" data-img="img/menu-${img}.jpg" style="animation-delay:${i * 50}ms"><h3>${n}${tag ? `<span class="tag">${tag}</span>` : ''}</h3><i></i><b>${brl(p)}</b><button type="button" class="plus" data-i="${i}" aria-label="Adicionar ${n} ao pedido">+</button><p>${d}</p></div>`).join('');
+  $('#menu').innerHTML = MENU[cur].map(([n, p, d, tag, img], i) => `<div class="item" data-img="img/menu-${img}.jpg" style="animation-delay:${i * 50}ms"><span class="thumb"><img src="img/menu-${img}.jpg" alt="" loading="lazy" onerror="this.remove()"></span><h3>${n}${tag ? `<span class="tag">${tag}</span>` : ''}</h3><i></i><b>${brl(p)}</b><button type="button" class="plus" data-i="${i}" aria-label="Adicionar ${n} ao pedido">+</button><p>${d}</p></div>`).join('');
 }
 tabs.onclick = (e) => { const b = e.target.closest('.tab'); if (b) { cur = b.textContent; paintMenu(); } };
 addEventListener('resize', moveInd);
