@@ -132,8 +132,8 @@ section{padding:110px 0}
 .gallery::-webkit-scrollbar{display:none}
 .gallery.dragging{cursor:grabbing;scroll-snap-type:none}
 .gallery.dragging .shot{pointer-events:none}
-.shot{flex:none;width:min(440px,80vw);aspect-ratio:5/4;border-radius:26px;scroll-snap-align:center;margin:0}
-.shot:nth-child(3n+2){width:min(320px,70vw);aspect-ratio:4/5}
+.shot{flex:none;width:min(360px,74vw);aspect-ratio:3/4.4;border-radius:26px;scroll-snap-align:center;margin:0}
+.shot:nth-child(even){aspect-ratio:3/4;align-self:end}
 .shot:hover img{transform:scale(1.05)}
 .shot::before{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.25),transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
 .shot:hover::before{opacity:1}
