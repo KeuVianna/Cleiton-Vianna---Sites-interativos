@@ -4,267 +4,192 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cleiton Viana — Sites interativos</title>
-  <meta name="claude:search" content="Portfólio interativo de um criador de sites, em português. Abertura com uma foto de rua de cidade chuvosa à noite em 3D, com o nome gigante entre os prédios, pessoas, táxis e chuva que se movem conforme o scroll, cartões de projetos em 3D com rolagem horizontal, mini demonstrações e botões magnéticos de contato. Visual escuro com azul neon, estilo cinematográfico.">
-  <meta name="description" content="Portfólio de Cleiton Viana, criador de sites interativos: parallax, animações de scroll, 3D e landing pages.">
-  <meta name="theme-color" content="#0B0F14">
+  <meta name="claude:search" content="Portfólio 3D interativo em português, no estilo de jogo de blocos (voxel). Uma ilha flutuante feita de blocos, com cabana, galeria de projetos, oficina, farol, lago e cachoeira, cerejeiras com pétalas caindo e nuvens de blocos. A câmera voa pela ilha conforme o scroll e o dia vira noite até o contato. Dá para quebrar blocos clicando e, no modo explorar, girar a ilha e construir com uma barra de blocos.">
+  <meta name="description" content="Portfólio de Cleiton Viana, criador de sites interativos em 3D: uma ilha de blocos que você explora, quebra e constrói.">
+  <meta name="theme-color" content="#0B1020">
   <meta property="og:title" content="Cleiton Viana — Sites interativos">
-  <meta property="og:description" content="Sites que reagem ao mouse, ao toque e à rolagem.">
+  <meta property="og:description" content="Uma ilha de blocos em 3D que você pode explorar, quebrar e construir.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Cpath d='M40 22a14 14 0 1 0 0 20' fill='none' stroke='%2338BDF8' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 58 18v28L32 60 6 46V18z' fill='%2338BDF8'/%3E%3Cpath d='M32 4 58 18 32 32 6 18z' fill='%23B5ECFF'/%3E%3Cpath d='M32 32v28L6 46V18z' fill='%231C86C4'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/cidade/plano.jpg" as="image">
+  <link rel="preload" href="assets/fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <a class="skip" href="#sobre">Pular para o conteúdo</a>
 
-  <!--
-    FUNDO FIXO DO SITE INTEIRO: a cidade. O WebGL (js/cidade3d.js) desenha a foto com
-    profundidade e a câmera vai entrando na cidade a cada seção. A <img> é o plano B.
-    Arquivos em assets/cidade/:
-      plano.jpg         a foto (também é o plano B, se o WebGL não existir)
-      profundidade.png  mapa de profundidade (claro = perto, escuro = longe)
-      personagens.png   as pessoas (PNG transparente) que andam sobre a rua
-  -->
-  <div class="bg" id="bg" aria-hidden="true">
-    <img class="bg__img" src="assets/cidade/plano.jpg" alt="" decoding="async" draggable="false">
-    <canvas class="bg__gl" id="gl"></canvas>
-    <div class="bg__dim" id="bgDim"></div>
-    <div class="vignette"></div>
-    <div class="grain"></div>
+  <!-- A ilha em 3D (desenhada por js/app.js, gerado a partir de src/) -->
+  <canvas id="world" aria-hidden="true"></canvas>
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__box">
+      <span class="loader__cube"></span>
+      <span class="pixel">Gerando a ilha</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
   </div>
 
   <!-- ===== Navegação ===== -->
   <header class="nav" id="nav">
-    <a class="nav__logo" href="#abertura" aria-label="Cleiton Viana — voltar ao início">CV<span>.</span></a>
+    <a class="nav__logo" href="#inicio" aria-label="Cleiton Viana — voltar ao início"><img data-block="CRYSTAL" alt=""><span>CV</span></a>
     <nav class="nav__links" aria-label="Seções">
       <a href="#sobre">Sobre</a>
       <a href="#projetos">Projetos</a>
-      <a href="#faco"><span class="n-long">O que eu f</span><span class="n-short">F</span>aço</a>
+      <a href="#faco">Serviços</a>
       <a href="#contato">Contato</a>
     </nav>
+    <div class="nav__actions">
+      <button type="button" class="chip" id="soundBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.500 7.500 0 0 1 0 11"/></svg><span>Som: sim</span></button>
+      <button type="button" class="btn btn--small" data-explore><img data-block="GRASS" alt="">Explorar</button>
+    </div>
     <div class="nav__progress" id="progress" aria-hidden="true"></div>
   </header>
 
   <main>
     <!-- ===== 1. ABERTURA ===== -->
-    <section class="hero" id="abertura" aria-label="Abertura">
-      <div class="hero__stage" id="stage">
-        <h1 class="title" id="title"><span class="sr-only">Cleiton Viana — </span><span aria-hidden="true">CLEITON</span></h1>
-
-        <div class="hero__tag" id="heroTag">
-          <p class="hero__role">Criador de sites interativos</p>
-          <p class="hero__hint"><span class="hero__hint-line"></span><span class="hero__hint-text" id="hintText">role para entrar na cidade</span></p>
+    <section class="sec sec--hero" id="inicio" data-scene="hero" aria-labelledby="titulo">
+      <div class="hero">
+        <p class="eyebrow pixel" data-reveal>Portfólio · Sites interativos</p>
+        <h1 id="titulo" class="hero__title" data-reveal>Cleiton<br><span>Viana</span></h1>
+        <p class="hero__lead" data-reveal>Eu crio sites em 3D que você pode tocar, girar e até quebrar. Esta ilha foi construída bloco por bloco, com código.</p>
+        <div class="hero__ctas" data-reveal>
+          <a class="btn" href="#projetos">Ver projetos</a>
+          <a class="btn btn--ghost" href="#explorar" data-explore><img data-block="GRASS" alt="">Explorar a ilha</a>
         </div>
+        <ul class="hints" data-reveal>
+          <li><span class="key">↓</span>Role para voar pela ilha</li>
+          <li class="hint--mouse"><span class="key">●</span>Clique num bloco para quebrar</li>
+          <li class="hint--touch"><span class="key">●</span>Toque num bloco para quebrar</li>
+        </ul>
       </div>
     </section>
 
     <!-- ===== 2. SOBRE ===== -->
-    <section class="about" id="sobre">
-      <div class="about__sticky">
-        <p class="eyebrow">Sobre</p>
-        <p class="about__text" id="aboutText">
-          Eu sou o Cleiton e crio sites que <em>reagem</em> a quem os visita. Páginas que acompanham o <em>mouse</em>, o <em>toque</em> e a <em>rolagem</em>, com profundidade, movimento e personalidade. Cada site é pensado como uma pequena experiência, não como um folheto digital. Este portfólio é a prova: tudo o que você vê aqui foi feito com <em>HTML, CSS e JavaScript</em> puros, com GSAP.
-        </p>
+    <section class="sec sec--left" id="sobre" data-scene="sobre" aria-labelledby="sobreTitulo">
+      <div class="panel" data-reveal>
+        <p class="eyebrow pixel"><span>01</span> Sobre</p>
+        <h2 id="sobreTitulo">Cada site é um pequeno mundo.</h2>
+        <p>Eu sou o Cleiton e faço páginas que reagem a quem visita: acompanham o mouse, o toque e a rolagem, com profundidade, luz e movimento. Em vez de um folheto digital, uma experiência que as pessoas lembram.</p>
+        <p>Este portfólio é a prova. A ilha, a luz do dia virando noite, as pétalas, a cachoeira: tudo é gerado em código, sem vídeo e sem imagens prontas.</p>
+        <ul class="chips">
+          <li>Three.js</li><li>WebGL</li><li>JavaScript</li><li>HTML e CSS</li><li>GSAP</li>
+        </ul>
       </div>
     </section>
 
     <!-- ===== 3. PROJETOS ===== -->
-    <section class="work" id="projetos" aria-labelledby="projetosTitulo">
-      <div class="work__pin" id="workPin">
-        <header class="work__head">
-          <p class="eyebrow">Projetos</p>
-          <h2 id="projetosTitulo">Trabalhos<span class="work__hint"> — continue rolando</span></h2>
-        </header>
-
-        <div class="work__viewport" id="workViewport">
-          <ul class="work__track" id="workTrack">
-            <!--
-              COMO ADICIONAR UM PROJETO REAL:
-              1) troque o título, o texto e as tags do cartão;
-              2) em <a class="btn-site">, coloque o endereço em href="https://..." e
-                 remova class="is-soon", aria-disabled e o texto "Em breve".
-              Copie um <li class="card"> inteiro para criar mais cartões.
-            -->
-            <li class="card" data-tilt>
-              <div class="card__inner">
-                <div class="card__shot card__shot--site" aria-hidden="true">
-                  <div class="mini">
-                    <i class="mini__bar"></i>
-                    <i class="mini__sky"></i>
-                    <i class="mini__city"></i>
-                    <b class="mini__title">CLEITON</b>
-                  </div>
-                </div>
-                <div class="card__body">
-                  <span class="card__num">01</span>
-                  <h3>Este portfólio</h3>
-                  <p>Cidade em camadas, câmera que avança no scroll, cartões em 3D e botões magnéticos. A página inteira é a demonstração.</p>
-                  <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>GSAP</li></ul>
-                  <a class="btn-site" href="#abertura">Ver site <span aria-hidden="true">→</span></a>
-                </div>
-                <span class="card__glare" aria-hidden="true"></span>
-              </div>
-            </li>
-
-            <li class="card" data-tilt>
-              <div class="card__inner">
-                <div class="card__shot card__shot--soon" aria-hidden="true"><span>02</span></div>
-                <div class="card__body">
-                  <span class="card__num">02</span>
-                  <h3>Novo projeto</h3>
-                  <p>Este espaço está reservado para o próximo site publicado.</p>
-                  <ul class="tags"><li>Em breve</li></ul>
-                  <a class="btn-site is-soon" href="#" aria-disabled="true">Ver site <span aria-hidden="true">→</span></a>
-                </div>
-                <span class="card__glare" aria-hidden="true"></span>
-              </div>
-            </li>
-
-            <li class="card" data-tilt>
-              <div class="card__inner">
-                <div class="card__shot card__shot--soon" aria-hidden="true"><span>03</span></div>
-                <div class="card__body">
-                  <span class="card__num">03</span>
-                  <h3>Novo projeto</h3>
-                  <p>Este espaço está reservado para o próximo site publicado.</p>
-                  <ul class="tags"><li>Em breve</li></ul>
-                  <a class="btn-site is-soon" href="#" aria-disabled="true">Ver site <span aria-hidden="true">→</span></a>
-                </div>
-                <span class="card__glare" aria-hidden="true"></span>
-              </div>
-            </li>
-
-            <li class="card" data-tilt>
-              <div class="card__inner">
-                <div class="card__shot card__shot--soon" aria-hidden="true"><span>04</span></div>
-                <div class="card__body">
-                  <span class="card__num">04</span>
-                  <h3>Novo projeto</h3>
-                  <p>Este espaço está reservado para o próximo site publicado.</p>
-                  <ul class="tags"><li>Em breve</li></ul>
-                  <a class="btn-site is-soon" href="#" aria-disabled="true">Ver site <span aria-hidden="true">→</span></a>
-                </div>
-                <span class="card__glare" aria-hidden="true"></span>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="work__bar" aria-hidden="true"><i id="workBar"></i></div>
+    <section class="sec sec--left sec--wide" id="projetos" data-scene="projetos" aria-labelledby="projetosTitulo">
+      <div class="panel panel--wide" data-reveal>
+        <p class="eyebrow pixel"><span>02</span> Projetos</p>
+        <h2 id="projetosTitulo">A galeria</h2>
+        <!--
+          COMO ADICIONAR UM PROJETO REAL:
+          1) troque o título, o texto e as tags do cartão;
+          2) em <a class="btn-site">, coloque o endereço em href="https://..." e
+             remova class="is-soon" e aria-disabled.
+          Copie um <li class="card"> inteiro para criar mais cartões.
+        -->
+        <ul class="cards">
+          <li class="card card--1">
+            <span class="card__num pixel">01</span>
+            <h3>Este portfólio</h3>
+            <p>Ilha de blocos em 3D, câmera guiada pelo scroll, dia e noite, construção ao vivo.</p>
+            <ul class="tags"><li>Three.js</li><li>WebGL</li></ul>
+            <a class="btn-site" href="#inicio">Ver site <span aria-hidden="true">→</span></a>
+          </li>
+          <li class="card card--2">
+            <span class="card__num pixel">02</span>
+            <h3>Novo projeto</h3>
+            <p>Espaço reservado para o próximo site publicado.</p>
+            <ul class="tags"><li>Em breve</li></ul>
+            <a class="btn-site is-soon" href="#" aria-disabled="true">Ver site <span aria-hidden="true">→</span></a>
+          </li>
+          <li class="card card--3">
+            <span class="card__num pixel">03</span>
+            <h3>Novo projeto</h3>
+            <p>Espaço reservado para o próximo site publicado.</p>
+            <ul class="tags"><li>Em breve</li></ul>
+            <a class="btn-site is-soon" href="#" aria-disabled="true">Ver site <span aria-hidden="true">→</span></a>
+          </li>
+          <li class="card card--4">
+            <span class="card__num pixel">04</span>
+            <h3>Novo projeto</h3>
+            <p>Espaço reservado para o próximo site publicado.</p>
+            <ul class="tags"><li>Em breve</li></ul>
+            <a class="btn-site is-soon" href="#" aria-disabled="true">Ver site <span aria-hidden="true">→</span></a>
+          </li>
+        </ul>
       </div>
     </section>
 
     <!-- ===== 4. O QUE EU FAÇO ===== -->
-    <section class="do" id="faco" aria-labelledby="facoTitulo">
-      <div class="wrap">
-        <p class="eyebrow">O que eu faço</p>
-        <h2 id="facoTitulo" class="do__title">Quatro jeitos de fazer um site se mexer</h2>
-        <p class="do__lead">Cada bloco abaixo é uma mini demonstração. Mexa o mouse, toque, arraste ou role.</p>
-
-        <div class="do__grid">
-          <!-- Parallax -->
-          <article class="item" data-reveal>
-            <div class="demo demo--parallax" id="demoParallax" aria-hidden="true">
-              <i class="px px--sun"></i>
-              <i class="px px--far"></i>
-              <i class="px px--mid"></i>
-              <i class="px px--near"></i>
-              <span class="demo__cap">mova o mouse ou o dedo</span>
-            </div>
-            <h3>Parallax</h3>
-            <p>Camadas que se movem em velocidades diferentes criam profundidade real em uma tela plana.</p>
-          </article>
-
-          <!-- Scroll -->
-          <article class="item" data-reveal>
-            <div class="demo demo--scroll" id="demoScroll" aria-hidden="true">
-              <svg viewBox="0 0 120 120" class="ring">
-                <circle cx="60" cy="60" r="46" class="ring__bg"/>
-                <circle cx="60" cy="60" r="46" class="ring__fg" id="ringFg"/>
-              </svg>
-              <i class="sq" id="sq"></i>
-              <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
-              <span class="demo__cap">role a página</span>
-            </div>
-            <h3>Animações de scroll</h3>
-            <p>A rolagem vira o controle da animação: elementos surgem, giram e se desenham no ritmo de quem navega.</p>
-          </article>
-
-          <!-- 3D -->
-          <article class="item" data-reveal>
-            <div class="demo demo--3d" id="demo3d" aria-hidden="true">
-              <div class="cube" id="cube">
-                <i class="f f1">3D</i><i class="f f2"></i><i class="f f3"></i>
-                <i class="f f4"></i><i class="f f5"></i><i class="f f6"></i>
-              </div>
-              <span class="demo__cap">arraste o cubo</span>
-            </div>
-            <h3>3D</h3>
-            <p>Objetos e cartões com perspectiva, que giram e respondem ao cursor ou ao dedo.</p>
-          </article>
-
-          <!-- Landing page -->
-          <article class="item" data-reveal>
-            <div class="demo demo--landing" id="demoLanding" aria-hidden="true">
-              <div class="lp">
-                <div class="lp__nav"><i></i><span></span><span></span><span></span></div>
-                <div class="lp__hero">
-                  <b class="lp__h1"></b><b class="lp__h1 lp__h1--s"></b>
-                  <em class="lp__p"></em><em class="lp__p lp__p--s"></em>
-                  <u class="lp__cta"></u>
-                </div>
-                <div class="lp__cards"><i></i><i></i><i></i></div>
-              </div>
-              <button type="button" class="demo__replay" id="lpReplay" tabindex="-1">↻ de novo</button>
-            </div>
-            <h3>Landing pages</h3>
-            <p>Páginas diretas, rápidas e com movimento que guia o olhar até o botão que importa.</p>
-          </article>
-        </div>
+    <section class="sec sec--right" id="faco" data-scene="faco" aria-labelledby="facoTitulo">
+      <div class="panel" data-reveal>
+        <p class="eyebrow pixel"><span>03</span> O que eu faço</p>
+        <h2 id="facoTitulo">Quatro blocos de construção</h2>
+        <ul class="services">
+          <li><img data-block="GRASS" alt=""><div><h3>Mundos em 3D</h3><p>Cenas em WebGL que rodam direto no navegador, no computador e no celular.</p></div></li>
+          <li><img data-block="CRYSTAL" alt=""><div><h3>Animações de scroll</h3><p>A rolagem vira o controle: a câmera viaja, a luz muda, os elementos surgem.</p></div></li>
+          <li><img data-block="LAMP" alt=""><div><h3>Interação</h3><p>Coisas que respondem ao mouse e ao toque, como os blocos desta ilha.</p></div></li>
+          <li><img data-block="SCR2" alt=""><div><h3>Landing pages</h3><p>Páginas rápidas, com movimento que guia o olhar até o botão que importa.</p></div></li>
+        </ul>
       </div>
     </section>
 
     <!-- ===== 5. CONTATO ===== -->
-    <section class="contact" id="contato" aria-labelledby="contatoTitulo">
-      <div class="contact__glow" aria-hidden="true"></div>
-      <div class="wrap">
-        <p class="eyebrow">Contato</p>
-        <h2 id="contatoTitulo" class="contact__title">Vamos criar um site que <span>se mexe</span>?</h2>
-        <p class="contact__lead">Escolha o canal que for melhor para você.</p>
-
+    <section class="sec sec--left" id="contato" data-scene="contato" aria-labelledby="contatoTitulo">
+      <div class="panel" data-reveal>
+        <p class="eyebrow pixel"><span>04</span> Contato</p>
+        <h2 id="contatoTitulo" class="contact__title">Vamos construir o <span>seu</span>?</h2>
+        <p>O farol está aceso. Escolha o canal que for melhor para você.</p>
         <div class="mag-grid">
-          <a class="mag" id="lnkWhats" data-key="whatsapp" href="#contato" target="_blank" rel="noopener">
-            <span class="mag__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.3L2 22l4.8-1.2A11 11 0 0 0 22 12a10.9 10.9 0 0 0-1.5-8.5ZM12 20a8.9 8.9 0 0 1-4.5-1.2l-.3-.2-2.8.7.8-2.7-.2-.3A9 9 0 1 1 12 20Zm5-6.7c-.3-.1-1.6-.8-1.9-.9s-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a7.3 7.3 0 0 1-3.600-3.100c-.3-.5.3-.5.8-1.500.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.200 5.200 5.200 0 0 0 1.100 2.800 11.900 11.900 0 0 0 4.600 4.100c1.700.7 2.400.8 3.300.6a2.800 2.800 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.3-.2-.6-.3Z"/></svg><b>WhatsApp</b></span>
+          <a class="mag" data-key="whatsapp" href="#contato" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.3L2 22l4.8-1.2A11 11 0 0 0 22 12a10.9 10.9 0 0 0-1.5-8.5ZM12 20a8.9 8.9 0 0 1-4.5-1.2l-.3-.2-2.8.7.8-2.7-.2-.3A9 9 0 1 1 12 20Zm5-6.7c-.3-.1-1.6-.8-1.9-.9s-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a7.3 7.3 0 0 1-3.6-3.1c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4.1c1.7.7 2.4.8 3.3.6a2.8 2.8 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3Z"/></svg><b>WhatsApp</b>
           </a>
-          <a class="mag" id="lnkInsta" data-key="instagram" href="#contato" target="_blank" rel="noopener">
-            <span class="mag__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 2h9A5.500 5.500 0 0 1 22 7.500v9a5.500 5.500 0 0 1-5.500 5.500h-9A5.500 5.500 0 0 1 2 16.500v-9A5.500 5.500 0 0 1 7.500 2Zm0 2A3.500 3.500 0 0 0 4 7.500v9A3.500 3.500 0 0 0 7.500 20h9a3.500 3.500 0 0 0 3.500-3.500v-9A3.500 3.500 0 0 0 16.500 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.200-3.200a1.200 1.200 0 1 1 0 2.400 1.200 1.200 0 0 1 0-2.400Z"/></svg><b>Instagram</b></span>
+          <a class="mag" data-key="instagram" href="#contato" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.2-3.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg><b>Instagram</b>
           </a>
-          <a class="mag" id="lnkGit" data-key="github" href="#contato" target="_blank" rel="noopener">
-            <span class="mag__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.200 19.500c.5.100.7-.2.7-.5v-1.800c-2.800.6-3.400-1.200-3.400-1.200-.5-1.200-1.100-1.500-1.100-1.500-.9-.6.100-.6.100-.6 1 .1 1.500 1 1.500 1 .9 1.500 2.300 1.100 2.900.8.1-.7.3-1.100.6-1.300-2.200-.3-4.600-1.100-4.600-5 0-1.100.4-2 1-2.700-.1-.3-.4-1.300.1-2.700 0 0 .8-.3 2.700 1a9.400 9.400 0 0 1 5 0c1.900-1.300 2.700-1 2.700-1 .5 1.400.2 2.400.1 2.700.6.700 1 1.600 1 2.700 0 3.900-2.300 4.700-4.600 5 .4.300.7.900.7 1.800v2.700c0 .3.200.6.700.5A10 10 0 0 0 12 2Z"/></svg><b>GitHub</b></span>
+          <a class="mag" data-key="github" href="#contato" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg><b>GitHub</b>
           </a>
-          <a class="mag" id="lnkMail" data-key="email" href="#contato">
-            <span class="mag__in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v.5l8 5 8-5V6H4Zm16 3-8 5-8-5v9h16V9Z"/></svg><b>E-mail</b></span>
+          <a class="mag" data-key="email" href="#contato">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v.5l8 5 8-5V6H4Zm16 3-8 5-8-5v9h16V9Z"/></svg><b>E-mail</b>
           </a>
         </div>
-        <p class="contact__note" id="contactNote" hidden>Os links de contato ainda não foram preenchidos. Edite o arquivo <code>js/config.js</code>.</p>
+        <p class="contact__note" id="contactNote" hidden>Alguns canais ainda não foram preenchidos (arquivo <code>js/config.js</code>).</p>
       </div>
-
       <footer class="foot">
         <span>© <span id="year">2026</span> Cleiton Viana</span>
-        <span>Feito à mão com HTML, CSS, JavaScript e GSAP.</span>
+        <span>Ilha gerada em código com Three.js. Nenhum bloco foi desenhado à mão.</span>
       </footer>
     </section>
   </main>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <!-- ===== Modo explorar ===== -->
+  <div class="explore" id="exploreUI" hidden>
+    <div class="explore__top">
+      <div class="explore__info">
+        <p class="pixel">Modo explorar</p>
+        <p class="explore__help explore__help--mouse">Arraste para girar · roda para zoom · botão direito arrasta<br>Clique: usa a ferramenta · Teclas 1–9 escolhem o bloco · Q quebrar · E colocar</p>
+        <p class="explore__help explore__help--touch">Arraste para girar · pinça para zoom<br>Toque num bloco para usar a ferramenta</p>
+      </div>
+      <div class="explore__btns">
+        <button type="button" class="chip" id="resetIsland">Restaurar ilha</button>
+        <button type="button" class="btn btn--small" id="exitExplore">Sair <span aria-hidden="true">✕</span></button>
+      </div>
+    </div>
+    <div class="explore__bottom">
+      <div class="tools" role="group" aria-label="Ferramenta">
+        <button type="button" class="tool" data-tool="break" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c3.5 0 6.500 2 7 4-2.500-1-5-1.200-7-.5M14 3c-2 1-3 2.500-3 4.500M11 7.500 3 20.500l1.500 1 8.500-13"/></svg>Quebrar</button>
+        <button type="button" class="tool" data-tool="place" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM12 12l9-5M12 12 3 7M12 12v10"/></svg>Colocar</button>
+      </div>
+      <div class="hotbar" id="hotbar" aria-label="Blocos"></div>
+    </div>
+  </div>
 
-  <script src="vendor/gsap.min.js"></script>
-  <script src="vendor/ScrollTrigger.min.js"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="js/config.js"></script>
-  <script src="js/cidade3d.js"></script>
-  <script src="js/main.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

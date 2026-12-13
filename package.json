@@ -1,0 +1,15 @@
+{
+  "name": "cleiton-viana-ilha-voxel",
+  "private": true,
+  "description": "Portfólio 3D em blocos (Three.js). O site publicado não precisa de build: js/app.js já vem pronto.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=js/app.js",
+    "watch": "esbuild src/main.js --bundle --format=esm --target=es2020 --outfile=js/app.js --watch"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
