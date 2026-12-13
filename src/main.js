@@ -480,11 +480,12 @@ addEventListener('keydown', (e) => {
 
 // ---------- som (sintetizado, sem arquivos) ----------
 let actx = null;
-let muted = localStorage.getItem('ilha-som') === 'off';
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } } };
+let muted = store.get('ilha-som') === 'off';
 const soundBtn = $('#soundBtn');
 function paintSound() { soundBtn.setAttribute('aria-pressed', String(!muted)); soundBtn.querySelector('span').textContent = muted ? 'Som: não' : 'Som: sim'; }
 paintSound();
-soundBtn.addEventListener('click', () => { muted = !muted; localStorage.setItem('ilha-som', muted ? 'off' : 'on'); paintSound(); });
+soundBtn.addEventListener('click', () => { muted = !muted; store.set('ilha-som', muted ? 'off' : 'on'); paintSound(); });
 function sfx(kind, id) {
   if (muted) return;
   try {
