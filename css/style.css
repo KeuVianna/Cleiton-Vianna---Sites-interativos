@@ -202,8 +202,8 @@ main { position: relative; z-index: 2; }
 .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--c1); }
 .card:hover { transform: translateY(-4px); background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.25); }
 .card--1 { --c1: linear-gradient(90deg, #1D4ED8, #38BDF8); }
-.card--2 { --c1: linear-gradient(90deg, #7C3AED, #F472B6); }
-.card--3 { --c1: linear-gradient(90deg, #EA580C, #FACC15); }
+.card--2 { --c1: linear-gradient(90deg, #3B2418, #C8894D); }
+.card--3 { --c1: linear-gradient(90deg, #0E6B6B, #7FD8C3); }
 .card--4 { --c1: linear-gradient(90deg, #047857, #34D399); }
 .card__num { font-size: 12px; color: var(--ink-3); }
 .card h3 { font-size: 18px; letter-spacing: -0.01em; }

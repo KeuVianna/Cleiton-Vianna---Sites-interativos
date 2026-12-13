@@ -133,8 +133,8 @@ function makeTiles() {
     return A.map((v, i) => Math.round(v + (B2[i] - v) * t));
   });
   tiles[T.SCR1] = screen(29, '#1D4ED8', '#38BDF8', '#FFD27A');
-  tiles[T.SCR2] = screen(30, '#7C3AED', '#F472B6', '#5FD0FF');
-  tiles[T.SCR3] = screen(31, '#EA580C', '#FACC15', '#FFFFFF');
+  tiles[T.SCR2] = screen(30, '#3B2418', '#C8894D', '#F4EADC');
+  tiles[T.SCR3] = screen(31, '#0E6B6B', '#7FD8C3', '#FF7A5C');
   tiles[T.SCR4] = screen(32, '#047857', '#34D399', '#F472B6');
   // 22 telhado
   tiles[T.ROOF] = painter(33, (x, y, r, pick) => {

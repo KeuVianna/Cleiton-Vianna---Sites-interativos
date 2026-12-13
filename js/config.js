@@ -8,9 +8,9 @@
    email    : endereço completo
    ========================================================== */
 window.SITE_CONFIG = {
-  whatsapp: "",
-  instagram: "",
+  whatsapp: "5577999172059",
+  instagram: "cleitonsvianna",
   github: "KeuVianna",
-  email: "",
+  email: "csousa.cv86@gmail.com",
   mensagemWhatsapp: "Olá, Cleiton! Vi seu portfólio e quero conversar sobre um site."
 };

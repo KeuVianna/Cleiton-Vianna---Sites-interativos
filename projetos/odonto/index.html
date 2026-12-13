@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lume Odontologia — Sorria com luz própria</title>
+<meta name="claude:search" content="Site fictício de uma clínica odontológica, feito como projeto de portfólio. Simulador de clareamento com escala de cores dos dentes, mapa do sorriso clicável com os 32 dentes e seus tratamentos, animação de alinhadores invisíveis que endireitam os dentes conforme a rolagem e agendamento com calendário e horários. Visual claro, verde-petróleo e menta, limpo e moderno.">
+<meta name="description" content="Lume Odontologia: clínica odontológica fictícia. Projeto de demonstração de Cleiton Viana.">
+<meta name="theme-color" content="#F5FAF9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230E6B6B'/%3E%3Cpath d='M20 18c5-4 9 0 12 0s7-4 12 0c5 5 1 14-1 20-2 7-3 12-6 12-3 0-3-9-5-9s-2 9-5 9c-3 0-4-5-6-12-2-6-6-15-1-20z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F5FAF9; --white:#FFFFFF; --ink:#0B2A2E; --ink-2:#3D5B5F; --muted:#6E8689;
+  --teal:#0E6B6B; --teal-2:#138A87; --mint:#D3F1E8; --mint-2:#EAF8F3; --coral:#FF7A5C;
+  --line:rgba(11,42,46,.1); --r:26px;
+  --display:"Sora", system-ui, sans-serif; --sans:"Manrope", system-ui, sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.06;letter-spacing:-.025em;font-weight:600}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+:focus-visible{outline:2px solid var(--teal-2);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+
+.nav{position:fixed;inset:0 0 auto;z-index:30;transition:background .3s,box-shadow .3s}
+.nav .wrap{height:78px;display:flex;align-items:center;gap:26px}
+.scrolled .nav{background:rgba(245,250,249,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:600;font-size:20px}
+.logo i{width:34px;height:34px;border-radius:11px;background:var(--teal);display:grid;place-items:center}
+.logo svg{width:20px;height:20px}
+.nav nav{display:flex;gap:4px;margin-left:auto}
+.nav nav a{text-decoration:none;font-size:15px;font-weight:500;color:var(--ink-2);padding:8px 13px;border-radius:999px;transition:.2s}
+.nav nav a:hover{background:var(--mint-2);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;border:0;background:var(--teal);color:#fff;font-weight:600;font-size:15px;text-decoration:none;transition:transform .25s cubic-bezier(.3,.7,.4,1.4),background .2s,box-shadow .2s;box-shadow:0 12px 30px -12px rgba(14,107,107,.6)}
+.btn:hover{background:var(--teal-2);transform:translateY(-2px)}
+.btn--soft{background:var(--white);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn--soft:hover{background:var(--mint-2)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* hero */
+.hero{position:relative;padding:130px 0 90px;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.7;pointer-events:none;animation:float 16s ease-in-out infinite alternate}
+.blob.a{width:520px;height:520px;background:#BDEBDD;right:-120px;top:-80px}
+.blob.b{width:380px;height:380px;background:#DDF3FF;left:-120px;bottom:-60px;animation-delay:-6s}
+.blob.c{width:260px;height:260px;background:#FFE3D9;right:30%;bottom:10%;animation-delay:-11s;opacity:.55}
+@keyframes float{to{transform:translate(40px,30px) scale(1.08)}}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;background:var(--white);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500;color:var(--ink-2);margin-bottom:24px}
+.badge b{background:var(--mint);color:var(--teal);font-size:12px;padding:3px 9px;border-radius:999px}
+.hero h1{font-size:clamp(46px,6.4vw,88px)}
+.hero h1 span{color:var(--teal)}
+.hero .lead{margin-top:22px;font-size:18px;color:var(--ink-2);max-width:470px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.perks{list-style:none;padding:0;margin:40px 0 0;display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
+.perks li{display:flex;align-items:center;gap:8px}
+.perks svg{width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2.2}
+
+.sim{background:var(--white);border-radius:32px;padding:26px;box-shadow:0 40px 80px -40px rgba(11,42,46,.35),inset 0 0 0 1px var(--line)}
+.sim-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sim-top h2{font-size:18px}
+.toggle{display:flex;background:var(--mint-2);border-radius:999px;padding:4px}
+.toggle button{border:0;background:none;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);min-height:38px}
+.toggle button[aria-pressed=true]{background:var(--white);color:var(--ink);box-shadow:0 2px 8px rgba(11,42,46,.1)}
+.smile{position:relative;border-radius:22px;background:radial-gradient(80% 90% at 50% 40%,#FFF1EA,#F7DCCF);overflow:hidden}
+.smile svg{width:100%;height:auto}
+.spark{position:absolute;width:22px;height:22px;opacity:0;transform:scale(.3);transition:opacity .4s,transform .4s cubic-bezier(.3,.7,.4,1.8)}
+.spark::before,.spark::after{content:"";position:absolute;left:50%;top:0;width:3px;height:100%;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff}
+.spark::after{transform:rotate(90deg)}
+.bright .spark{opacity:1;transform:scale(1);animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.6) rotate(45deg)}}
+.shade{margin-top:20px}
+.shade-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.shade-row b{font-family:var(--display);font-size:28px}
+.shade-row span{font-size:14px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:12px}
+.chips button{height:40px;border-radius:10px 10px 16px 16px;border:2px solid transparent;font-size:11px;font-weight:700;color:rgba(11,42,46,.55);transition:.2s;padding:0}
+.chips button[aria-pressed=true]{border-color:var(--teal);transform:translateY(-3px)}
+input[type=range]{width:100%;appearance:none;height:8px;border-radius:4px;background:linear-gradient(90deg,#D8B98A,#FFFDF8);outline:none;box-shadow:inset 0 0 0 1px var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;border-radius:50%;background:var(--teal);border:4px solid #fff;box-shadow:0 4px 12px rgba(11,42,46,.3);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--teal);border:4px solid #fff;cursor:grab}
+.fine{font-size:12px;color:var(--muted);margin-top:12px}
+
+section{padding:110px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:50px}
+.head h2{font-size:clamp(34px,4.4vw,56px);max-width:640px}
+.head p{max-width:420px;color:var(--ink-2);font-size:17px}
+.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:var(--teal);background:var(--mint);padding:5px 12px;border-radius:999px;margin-bottom:16px}
+
+/* tratamentos */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tr{position:relative;background:var(--white);border-radius:var(--r);padding:30px;box-shadow:inset 0 0 0 1px var(--line);transition:transform .35s cubic-bezier(.3,.7,.4,1.3),box-shadow .35s;overflow:hidden}
+.tr:hover{transform:translateY(-6px);box-shadow:inset 0 0 0 1px rgba(14,107,107,.3),0 30px 60px -30px rgba(11,42,46,.35)}
+.tr::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:var(--mint);right:-110px;top:-110px;transition:transform .5s;z-index:0}
+.tr:hover::after{transform:scale(1.4)}
+.tr>*{position:relative;z-index:1}
+.tr .ic{width:56px;height:56px;border-radius:18px;background:var(--mint-2);display:grid;place-items:center;margin-bottom:24px}
+.tr .ic svg{width:28px;height:28px;fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tr h3{font-size:22px;margin-bottom:10px}
+.tr p{color:var(--ink-2);font-size:15px}
+.tr small{display:block;margin-top:18px;font-size:13px;font-weight:600;color:var(--teal)}
+
+/* mapa */
+.map-sec{background:var(--white)}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.arch{max-width:460px;margin:auto;width:100%}
+.arch .tooth{cursor:pointer;transition:fill .2s}
+.arch .tooth rect{fill:#FAFCFB;stroke:#B9CFCB;stroke-width:1.5;transition:fill .2s,stroke .2s}
+.arch .tooth:hover rect{fill:var(--mint);stroke:var(--teal-2)}
+.arch .tooth.on rect{fill:var(--teal);stroke:var(--teal)}
+.arch .tooth:focus{outline:none}
+.arch .tooth:focus-visible rect{stroke:var(--ink);stroke-width:2.5}
+.arch .tooth text{font:600 9px var(--sans);fill:var(--muted);pointer-events:none}
+.arch .tooth.on text{fill:var(--teal)}
+.arch .lbl{font:600 12px var(--sans);fill:var(--muted)}
+.info{background:var(--bg);border-radius:30px;padding:38px;box-shadow:inset 0 0 0 1px var(--line)}
+.info .num{font-family:var(--display);font-size:72px;font-weight:600;color:var(--teal);line-height:1}
+.info h3{font-size:28px;margin:10px 0 4px}
+.info .where{color:var(--muted);font-size:15px;margin-bottom:18px}
+.info p.fn{color:var(--ink-2);font-size:17px;margin-bottom:22px}
+.info ul{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:8px}
+.info li{background:var(--white);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.hint{color:var(--muted);font-size:14px;margin-top:16px}
+
+/* alinhadores */
+.align{height:300vh;padding:0;background:var(--ink);color:#fff;position:relative}
+.align .stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;overflow:hidden}
+.align .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center}
+.align .eyebrow{background:rgba(211,241,232,.12);color:var(--mint)}
+.align h2{font-size:clamp(34px,4.4vw,56px)}
+.steps{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:14px 16px;border-radius:16px;color:rgba(255,255,255,.45);transition:.4s}
+.steps li b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:rgba(255,255,255,.08)}
+.steps li strong{display:block;font-family:var(--display);font-size:18px;font-weight:600}
+.steps li span{font-size:14px}
+.steps li.on{background:rgba(255,255,255,.06);color:#fff}
+.steps li.on b{background:var(--mint);color:var(--ink)}
+.row-card{background:linear-gradient(180deg,#123B40,#0E3034);border-radius:32px;padding:40px 30px 30px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.week{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+.week b{font-family:var(--display);font-size:54px;font-weight:600}
+.week span{color:rgba(255,255,255,.6)}
+.prog{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:26px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--mint);border-radius:3px}
+
+/* agenda */
+.book{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}
+.panel{background:var(--white);border-radius:30px;padding:34px;box-shadow:inset 0 0 0 1px var(--line)}
+.panel h3{font-size:18px;margin:0 0 14px}
+.panel h3:not(:first-child){margin-top:28px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:0;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:0 16px;min-height:46px;font-size:15px;font-weight:600;transition:.2s}
+.opt:hover{box-shadow:inset 0 0 0 1px var(--teal-2)}
+.opt[aria-pressed=true]{background:var(--teal);color:#fff;box-shadow:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{border:0;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);border-radius:16px;padding:10px 0;display:grid;gap:2px;transition:.2s}
+.day small{font-size:12px;color:var(--muted);font-weight:600}
+.day b{font-family:var(--display);font-size:20px}
+.day[aria-pressed=true]{background:var(--teal);color:#fff;box-shadow:none}
+.day[aria-pressed=true] small{color:var(--mint)}
+.times{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.time{border:0;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;min-height:46px;font-weight:600;font-size:15px}
+.time:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.time[aria-pressed=true]{background:var(--teal);color:#fff;box-shadow:none}
+.summary{background:var(--ink);color:#fff;border-radius:30px;padding:34px;display:flex;flex-direction:column}
+.summary h3{font-size:26px;margin-bottom:22px}
+.summary dl{margin:0 0 24px;display:grid;gap:14px}
+.summary dl div{display:flex;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.summary dt{color:rgba(255,255,255,.6)}
+.summary dd{margin:0;font-weight:700;text-align:right}
+.summary label{display:grid;gap:6px;font-size:14px;color:rgba(255,255,255,.75);margin-bottom:12px}
+.summary input{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff}
+.summary input:focus{outline:2px solid var(--mint);border-color:transparent}
+.summary .btn{background:var(--mint);color:var(--ink);margin-top:auto}
+.summary .btn:hover{background:#fff}
+.done{display:none;margin-top:14px;padding:14px;border-radius:14px;background:rgba(211,241,232,.14);color:var(--mint);font-size:15px}
+.done.on{display:block}
+
+/* faq */
+.faq{max-width:820px;margin:auto}
+details{background:var(--white);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px;padding:0 26px}
+summary{list-style:none;cursor:pointer;padding:22px 0;font-family:var(--display);font-weight:600;font-size:18px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--teal);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 22px;color:var(--ink-2)}
+
+footer{padding:50px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--teal);font-weight:600}
+
+[data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+[data-reveal].in{opacity:1;transform:none}
+
+@media (max-width:960px){
+  .nav nav{display:none}
+  .nav .wrap{justify-content:space-between}
+  .hero{padding-top:104px}
+  .hero .wrap,.map,.align .wrap,.book{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  section{padding:80px 0}
+  .align .wrap{gap:20px}
+  .steps{margin-top:16px}
+  .steps li{padding:8px 12px}
+  .steps li:not(.on) span{display:none}
+  .row-card{padding:24px 16px 20px}
+  .week b{font-size:38px}
+  .times{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:620px){
+  .grid{grid-template-columns:1fr}
+  .days{grid-template-columns:repeat(4,1fr)}
+  .sim{padding:16px}
+  .chips button{font-size:9px}
+  .panel,.summary,.info{padding:24px}
+  .align h2{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  [data-reveal]{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#topo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.500c2-1.600 3.600 0 6 0s4-1.600 6 0c2 2 .4 5.600-.4 8-.8 2.800-1.200 7-2.600 7-1.200 0-1.200-4.400-3-4.400S10.200 19.500 9 19.500c-1.400 0-1.800-4.200-2.600-7C5.600 10.100 4 6.500 6 4.500z" fill="#fff"/></svg></i>Lume</a>
+    <nav aria-label="Seções"><a href="#tratamentos">Tratamentos</a><a href="#mapa">Mapa do sorriso</a><a href="#alinhadores">Alinhadores</a><a href="#agendar">Agendar</a></nav>
+    <a class="btn" href="#agendar">Agendar avaliação</a>
+  </div>
+</header>
+
+<main id="topo">
+  <!-- HERO + SIMULADOR -->
+  <section class="hero" aria-labelledby="t1">
+    <i class="blob a"></i><i class="blob b"></i><i class="blob c"></i>
+    <div class="wrap">
+      <div>
+        <p class="badge" data-reveal><b>Novo</b> Escaneamento 3D, sem massinha</p>
+        <h1 id="t1" data-reveal>Sorria com <span>luz própria.</span></h1>
+        <p class="lead" data-reveal>Odontologia estética e preventiva com hora marcada, explicação clara de cada etapa e tecnologia que tira o medo da cadeira.</p>
+        <div class="ctas" data-reveal>
+          <a class="btn" href="#agendar">Agendar avaliação</a>
+          <a class="btn btn--soft" href="#mapa">Explorar o sorriso <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <ul class="perks" data-reveal>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Sábados pela manhã</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Plano de tratamento por escrito</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Sala kids</li>
+        </ul>
+      </div>
+
+      <div class="sim" data-reveal>
+        <div class="sim-top">
+          <h2>Simulador de clareamento</h2>
+          <div class="toggle" role="group" aria-label="Comparar"><button type="button" id="bBefore" aria-pressed="false">Antes</button><button type="button" id="bAfter" aria-pressed="true">Depois</button></div>
+        </div>
+        <div class="smile" id="smile">
+          <svg viewBox="0 0 600 360" role="img" aria-label="Ilustração de um sorriso cuja cor dos dentes muda com o controle abaixo">
+            <defs>
+              <clipPath id="mouth"><path d="M86 150 Q300 104 514 150 Q462 306 300 314 Q138 306 86 150Z"/></clipPath>
+              <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
+              <radialGradient id="inner" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#7A2A33"/><stop offset="1" stop-color="#3E1016"/></radialGradient>
+              <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E58A8F"/><stop offset="1" stop-color="#C9636D"/></linearGradient>
+            </defs>
+            <g clip-path="url(#mouth)">
+              <rect width="600" height="360" fill="url(#inner)"/>
+              <path d="M300 300 Q220 270 160 290 Q230 330 300 330 Q370 330 440 290 Q380 270 300 300Z" fill="#C85A68" opacity=".8"/>
+              <g id="lower"></g>
+              <path d="M70 120 Q300 90 530 120 L530 170 Q300 128 70 170Z" fill="#E7848D"/>
+              <g id="upper"></g>
+            </g>
+            <path d="M58 150 Q150 92 240 100 Q270 104 300 116 Q330 104 360 100 Q450 92 542 150 L514 152 Q300 114 86 152Z" fill="url(#lip)"/>
+            <path d="M58 150 Q86 150 86 150 Q138 306 300 314 Q462 306 514 150 L542 150 Q520 300 300 348 Q80 300 58 150Z" fill="url(#lip)"/>
+            <path d="M200 330 Q300 350 400 330" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round" fill="none"/>
+          </svg>
+          <i class="spark" style="left:44%;top:42%"></i><i class="spark" style="left:58%;top:48%;animation-delay:-.6s"></i><i class="spark" style="left:34%;top:52%;animation-delay:-1.1s"></i>
+        </div>
+        <div class="shade">
+          <div class="shade-row"><b id="shadeName">BL2</b><span id="shadeGain">6 tons mais claro</span></div>
+          <input type="range" id="shade" min="0" max="7" step="0.01" value="6" aria-label="Cor dos dentes, do mais escuro ao mais claro">
+          <div class="chips" id="chips"></div>
+          <p class="fine">Ilustração para referência. O resultado real depende da avaliação de cada paciente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRATAMENTOS -->
+  <section id="tratamentos" aria-labelledby="t2">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><span class="eyebrow">Tratamentos</span><h2 id="t2">Do check-up ao sorriso novo.</h2></div>
+        <p>Cada tratamento começa com uma avaliação e um plano por escrito, com etapas e prazos.</p>
+      </div>
+      <div class="grid" id="trGrid"></div>
+    </div>
+  </section>
+
+  <!-- MAPA DO SORRISO -->
+  <section class="map-sec" id="mapa" aria-labelledby="t3">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><span class="eyebrow">Mapa do sorriso</span><h2 id="t3">Toque num dente e conheça.</h2></div>
+        <p>São 32 dentes, cada um com uma função. Escolha um para ver o nome, o número e os tratamentos mais comuns.</p>
+      </div>
+      <div class="map">
+        <div data-reveal>
+          <svg class="arch" id="arch" viewBox="0 0 400 470" role="group" aria-label="Arcadas dentárias superior e inferior"></svg>
+        </div>
+        <div class="info" id="info" aria-live="polite" data-reveal></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALINHADORES -->
+  <section class="align" id="alinhadores" aria-labelledby="t4">
+    <div class="stick">
+      <div class="wrap">
+        <div>
+          <span class="eyebrow">Alinhadores invisíveis</span>
+          <h2 id="t4">Role a página e veja os dentes se alinharem.</h2>
+          <ol class="steps" id="steps">
+            <li><b>1</b><div><strong>Escaneamento 3D</strong><span>Uma câmera mapeia sua boca em poucos minutos.</span></div></li>
+            <li><b>2</b><div><strong>Planejamento digital</strong><span>Você vê o resultado previsto antes de começar.</span></div></li>
+            <li><b>3</b><div><strong>Troca de placas</strong><span>Novas placas a cada duas semanas, quase invisíveis.</span></div></li>
+            <li><b>4</b><div><strong>Sorriso alinhado</strong><span>Contenção para manter o resultado.</span></div></li>
+          </ol>
+        </div>
+        <div class="row-card">
+          <div class="week"><b id="week">Semana 0</b><span id="weekNote">início</span></div>
+          <svg viewBox="0 0 560 260" id="row" aria-hidden="true"></svg>
+          <div class="prog"><i id="prog"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENDAR -->
+  <section id="agendar" aria-labelledby="t5">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><span class="eyebrow">Agendar</span><h2 id="t5">Escolha o dia. A gente cuida do resto.</h2></div>
+        <p>Avaliação de 40 minutos, com escaneamento e conversa sem pressa.</p>
+      </div>
+      <div class="book">
+        <div class="panel" data-reveal>
+          <h3>O que você procura?</h3>
+          <div class="opts" id="tOpts"></div>
+          <h3>Dia</h3>
+          <div class="days" id="days"></div>
+          <h3>Horário</h3>
+          <div class="times" id="times"></div>
+        </div>
+        <form class="summary" id="bookForm" data-reveal>
+          <h3>Sua avaliação</h3>
+          <dl>
+            <div><dt>Tratamento</dt><dd id="sT">—</dd></div>
+            <div><dt>Dia</dt><dd id="sD">—</dd></div>
+            <div><dt>Horário</dt><dd id="sH">Escolha um horário</dd></div>
+          </dl>
+          <label>Nome<input name="nome" required autocomplete="name"></label>
+          <label>Celular<input name="tel" required inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+          <button class="btn">Confirmar agendamento</button>
+          <p class="done" id="done" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section style="padding-top:0" aria-labelledby="t6">
+    <div class="wrap">
+      <div class="head" data-reveal style="justify-content:center;text-align:center"><div><span class="eyebrow">Dúvidas</span><h2 id="t6">Perguntas frequentes</h2></div></div>
+      <div class="faq" data-reveal>
+        <details><summary>Clareamento deixa os dentes sensíveis?</summary><p>Pode haver sensibilidade leve durante o tratamento. Por isso a avaliação vem antes: ajustamos a técnica e o tempo de uso para cada caso.</p></details>
+        <details><summary>Quanto tempo leva um tratamento com alinhadores?</summary><p>Depende do caso. Casos leves podem levar alguns meses; casos mais complexos, mais de um ano. O planejamento digital mostra a previsão antes de começar.</p></details>
+        <details><summary>Vocês atendem crianças?</summary><p>Sim. A primeira consulta é uma visita para conhecer a clínica, sem procedimentos, para a criança se sentir em casa.</p></details>
+        <details><summary>Preciso levar exames?</summary><p>Se tiver radiografias recentes, traga. Se não tiver, fazemos o escaneamento e indicamos os exames necessários.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">Lume Odontologia</span>
+    <span>Projeto fictício de demonstração, criado por <a href="../../">Cleiton Viana</a>. Clínica, nomes e endereço são inventados.</span>
+  </div>
+</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 30), { passive: true });
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll('[data-reveal]').forEach((n) => io.observe(n));
+
+/* ---------- simulador ---------- */
+const SHADES = [['A4', '#CFAE7C'], ['A3.5', '#DABD8C'], ['A3', '#E3CA9D'], ['A2', '#EBD6AF'], ['A1', '#F1E1C3'], ['B1', '#F5EAD6'], ['BL2', '#FAF3E8'], ['BL1', '#FFFDF8']];
+const top = (x) => { const t = (x - 86) / 428; return 150 - 92 * t * (1 - t); };
+// dentes de cima: do centro para fora (largura, altura)
+const UP = [[54, 86], [44, 74], [38, 78], [34, 66], [30, 58]];
+const upperG = $('#upper'), lowerG = $('#lower'), teeth = [];
+function tooth(g, x, y, w, h, r1, r2) {
+  const p = `M${x} ${y + 4} Q${x} ${y} ${x + 4} ${y} L${x + w - 4} ${y} Q${x + w} ${y} ${x + w} ${y + 4} L${x + w} ${y + h - r2} Q${x + w} ${y + h} ${x + w - r2} ${y + h} L${x + r1} ${y + h} Q${x} ${y + h} ${x} ${y + h - r1}Z`;
+  const grp = el('g', {}, g);
+  teeth.push(el('path', { d: p }, grp));
+  el('path', { d: p, fill: 'url(#gloss)' }, grp);
+  el('path', { d: p, fill: 'none', stroke: 'rgba(120,80,60,.25)', 'stroke-width': 1.5 }, grp);
+}
+for (const side of [-1, 1]) {
+  let x = 300;
+  UP.forEach(([w, h], i) => {
+    const x0 = side < 0 ? x - w : x;
+    const cx = x0 + w / 2;
+    const y = top(cx) + 17 + i * 1.5;
+    tooth(upperG, x0 + 1, y, w - 2, h - i * 3, side < 0 ? 16 : 10, side < 0 ? 10 : 16);
+    x += side * w;
+  });
+}
+let lx = 300;
+for (const side of [-1, 1]) {
+  lx = 300;
+  [[34, 60], [32, 58], [32, 56], [30, 50], [30, 44]].forEach(([w, h], i) => {
+    const x0 = side < 0 ? lx - w : lx;
+    const y = 238 + i * i * 2.5;
+    tooth(lowerG, x0 + 1, y, w - 2, h, 10, 10);
+    lx += side * w;
+  });
+}
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const shadeIn = $('#shade');
+$('#chips').innerHTML = SHADES.map(([n, c], i) => `<button type="button" data-i="${i}" style="background:${c}" aria-label="Cor ${n}">${n}</button>`).join('');
+let target = 6;
+function paintShade(v) {
+  const i = Math.min(6, Math.floor(v)), f = v - i;
+  const a = hex(SHADES[i][1]), b = hex(SHADES[i + 1][1]);
+  const col = `rgb(${a.map((x, k) => Math.round(x + (b[k] - x) * f)).join(',')})`;
+  teeth.forEach((t) => t.setAttribute('fill', col));
+  const near = Math.round(v);
+  $('#shadeName').textContent = SHADES[near][0];
+  $('#shadeGain').textContent = near === 0 ? 'cor de partida' : `${near} ${near > 1 ? 'tons' : 'tom'} mais claro`;
+  document.querySelectorAll('#chips button').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.i === near)));
+  $('#smile').classList.toggle('bright', v > 6.2);
+  $('#bBefore').setAttribute('aria-pressed', String(v < 0.05));
+  $('#bAfter').setAttribute('aria-pressed', String(v >= 0.05));
+}
+let anim = null;
+function animateTo(v) {
+  cancelAnimationFrame(anim);
+  const from = +shadeIn.value, t0 = performance.now();
+  const step = (now) => { const k = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - k, 3); const val = from + (v - from) * e; shadeIn.value = val; paintShade(val); if (k < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+shadeIn.addEventListener('input', () => { cancelAnimationFrame(anim); paintShade(+shadeIn.value); });
+$('#chips').onclick = (e) => { const b = e.target.closest('button'); if (b) animateTo(+b.dataset.i); };
+$('#bBefore').onclick = () => animateTo(0);
+$('#bAfter').onclick = () => animateTo(target);
+shadeIn.addEventListener('change', () => { if (+shadeIn.value > 0.05) target = +shadeIn.value; });
+paintShade(0);
+setTimeout(() => animateTo(6), 900);
+
+/* ---------- tratamentos ---------- */
+const TR = [
+  ['Clareamento', 'Técnica de consultório ou caseira supervisionada, com moldeira feita sob medida.', '2 a 3 semanas', '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/><circle cx="12" cy="12" r="3.500"/>'],
+  ['Alinhadores invisíveis', 'Placas transparentes trocadas a cada duas semanas. Sem bráquetes, sem fios.', 'planejamento digital', '<path d="M4 9c0-3 3-4 8-4s8 1 8 4c0 4-2 9-4 9-1.500 0-2-4-4-4s-2.500 4-4 4c-2 0-4-5-4-9z"/><path d="M6.500 9.500c2 1 9 1 11 0"/>'],
+  ['Implantes', 'Reposição de dentes com pino de titânio e coroa sob medida.', 'avaliação com tomografia', '<path d="M8 3h8c1 2-1 5-4 5S7 5 8 3z"/><path d="M10 9h4M9.500 12h5M10 15h4M10.500 18h3M11.500 21h1"/>'],
+  ['Lentes de contato dental', 'Lâminas finas de porcelana que corrigem cor, forma e tamanho.', 'desenho digital do sorriso', '<rect x="5" y="4" width="14" height="16" rx="6"/><path d="M9 8c1-1 5-1 6 0"/>'],
+  ['Odontopediatria', 'Primeira consulta lúdica, prevenção e cuidado com os dentes de leite.', 'a partir de 1 ano', '<circle cx="12" cy="9" r="5"/><path d="M10 8h.010M14 8h.010M10 11c1 1 3 1 4 0M6 21c1-4 3.500-6 6-6s5 2 6 6"/>'],
+  ['Check-up com escaneamento 3D', 'Limpeza, avaliação completa e modelo 3D da sua boca, sem massinha.', 'uma consulta', '<path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M8 10c0-2 2-2.500 4-2.500s4 .500 4 2.500c0 2.500-1 5-2 5s-1-2-2-2-1 2-2 2-2-2.500-2-5z"/>']
+];
+$('#trGrid').innerHTML = TR.map(([n, d, s, ic]) => `<article class="tr" data-reveal><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></div><h3>${n}</h3><p>${d}</p><small>${s}</small></article>`).join('');
+document.querySelectorAll('#trGrid [data-reveal]').forEach((n, i) => { n.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(n); });
+
+/* ---------- mapa do sorriso ---------- */
+const TYPE = {
+  1: ['Incisivo central', 'inc'], 2: ['Incisivo lateral', 'inc'], 3: ['Canino', 'can'], 4: ['Primeiro pré-molar', 'pre'],
+  5: ['Segundo pré-molar', 'pre'], 6: ['Primeiro molar', 'mol'], 7: ['Segundo molar', 'mol'], 8: ['Terceiro molar (siso)', 'siso']
+};
+const ABOUT = {
+  inc: ['Cortam os alimentos e são os protagonistas do sorriso e da fala.', ['Clareamento', 'Lentes de contato dental', 'Restauração estética']],
+  can: ['Os mais longos da boca: rasgam os alimentos e guiam o encaixe da mordida.', ['Alinhadores invisíveis', 'Restauração', 'Clareamento']],
+  pre: ['Fazem a transição entre cortar e triturar. Trabalham muito na mastigação.', ['Restauração', 'Tratamento de canal', 'Alinhadores invisíveis']],
+  mol: ['Moem os alimentos e aguentam a maior força da mordida.', ['Implantes', 'Tratamento de canal', 'Coroa de porcelana']],
+  siso: ['Os últimos a nascer, entre os 17 e os 25 anos. Muitas vezes precisam ser removidos.', ['Avaliação com radiografia', 'Extração de siso']]
+};
+const QUAD = { 1: 'superior direito', 2: 'superior esquerdo', 3: 'inferior esquerdo', 4: 'inferior direito' };
+const SIZE = { 1: [29, 18], 2: [24, 17], 3: [24, 21], 4: [26, 23], 5: [26, 24], 6: [34, 31], 7: [32, 30], 8: [29, 28] };
+const arch = $('#arch');
+el('text', { x: 200, y: 228, 'text-anchor': 'middle', class: 'lbl' }, arch).textContent = 'superior';
+el('text', { x: 200, y: 254, 'text-anchor': 'middle', class: 'lbl' }, arch).textContent = 'inferior';
+el('text', { x: 14, y: 240, class: 'lbl' }, arch).textContent = 'direita';
+el('text', { x: 386, y: 240, 'text-anchor': 'end', class: 'lbl' }, arch).textContent = 'esquerda';
+function buildArch(upper) {
+  const order = upper ? [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28] : [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
+  const total = order.reduce((s, n) => s + SIZE[n % 10][0], 0);
+  const cx = 200, cy = upper ? 226 : 244, rx = 122, ry = 176;
+  const a0 = upper ? Math.PI * 1.06 : Math.PI * 0.94, a1 = upper ? Math.PI * 1.94 : Math.PI * 0.06;
+  let acc = 0;
+  order.forEach((n) => {
+    const [w, h] = SIZE[n % 10];
+    const t = (acc + w / 2) / total;
+    acc += w;
+    const a = a0 + (a1 - a0) * t;
+    const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+    const ang = Math.atan2(Math.cos(a) * ry, -Math.sin(a) * rx) * 180 / Math.PI;
+    const g = el('g', { class: 'tooth', tabindex: 0, role: 'button', 'aria-label': `Dente ${n}`, 'data-n': n, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})` }, arch);
+    el('rect', { x: -w / 2 + 1.5, y: -h / 2, width: w - 3, height: h, rx: Math.min(w, h) * 0.42 }, g);
+    const lx2 = Math.cos(a) * 30, ly2 = Math.sin(a) * 30;
+    const tx = el('text', { x: 0, y: 0, 'text-anchor': 'middle', transform: `rotate(${-ang.toFixed(1)}) translate(${lx2.toFixed(1)} ${(ly2 + 3).toFixed(1)})` }, g);
+    tx.textContent = n;
+  });
+}
+buildArch(true); buildArch(false);
+function pick(n) {
+  arch.querySelectorAll('.tooth').forEach((t) => t.classList.toggle('on', +t.dataset.n === n));
+  const [name, type] = TYPE[n % 10];
+  const [fn, list] = ABOUT[type];
+  $('#info').innerHTML = `<div class="num">${n}</div><h3>${name}</h3><p class="where">Arcada ${QUAD[Math.floor(n / 10)]} · numeração internacional</p><p class="fn">${fn}</p><ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul><a class="btn" href="#agendar" data-tr="${list[0]}">Agendar avaliação</a><p class="hint">Use as setas ou toque em outro dente.</p>`;
+}
+arch.addEventListener('click', (e) => { const t = e.target.closest('.tooth'); if (t) pick(+t.dataset.n); });
+arch.addEventListener('keydown', (e) => { const t = e.target.closest('.tooth'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+t.dataset.n); } });
+$('#info').addEventListener('click', (e) => { const a = e.target.closest('[data-tr]'); if (a) chooseT(TOPTS.includes(a.dataset.tr) ? a.dataset.tr : 'Avaliação geral'); });
+pick(11);
+
+/* ---------- alinhadores ---------- */
+const row = $('#row');
+el('path', { d: 'M0 40 Q280 10 560 40 L560 92 Q280 62 0 92Z', fill: '#E58A93' }, row);
+const MIS = [[-6, 10, -14], [8, -4, 9], [-10, 16, -6], [14, 4, 18], [-12, -6, -16], [6, 14, 10], [-8, 2, 12], [10, 12, -10]];
+const W8 = [46, 52, 58, 72, 72, 58, 52, 46];
+let ax = 20;
+const rowTeeth = W8.map((w, i) => {
+  const x = ax + w / 2; ax += w + 4;
+  const h = 120 - Math.abs(3.5 - i) * 10;
+  const y = 70 - Math.abs(3.5 - i) * 4;
+  const g = el('g', {}, row);
+  el('rect', { x: -w / 2, y: 0, width: w, height: h, rx: 14, fill: '#FAF6EE' }, g);
+  el('rect', { x: -w / 2, y: 0, width: w, height: h, rx: 14, fill: 'url(#gloss)' }, g);
+  el('rect', { x: -w / 2 + 4, y: 4, width: w - 8, height: h - 4, rx: 11, fill: 'none', stroke: 'rgba(211,241,232,.0)', 'stroke-width': 3, class: 'tray' }, g);
+  return { g, x, y, h, m: MIS[i] };
+});
+const steps = [...document.querySelectorAll('#steps li')];
+const sec = $('#alinhadores');
+function paintAlign() {
+  const r = sec.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+  const e = p * p * (3 - 2 * p);
+  rowTeeth.forEach((t) => {
+    const [dx, dy, rot] = t.m;
+    t.g.setAttribute('transform', `translate(${(t.x + dx * (1 - e)).toFixed(1)} ${(t.y + dy * (1 - e)).toFixed(1)}) rotate(${(rot * (1 - e)).toFixed(1)})`);
+    t.g.querySelector('.tray').setAttribute('stroke', `rgba(211,241,232,${p > 0.2 && p < 0.95 ? 0.55 : 0})`);
+  });
+  const wk = Math.round(p * 40);
+  $('#week').textContent = `Semana ${wk}`;
+  $('#weekNote').textContent = p < 0.15 ? 'início' : p < 0.95 ? `placa ${Math.max(1, Math.ceil(wk / 2))} de 20` : 'alinhado';
+  $('#prog').style.width = p * 100 + '%';
+  const s = p < 0.15 ? 0 : p < 0.35 ? 1 : p < 0.92 ? 2 : 3;
+  steps.forEach((li, i) => li.classList.toggle('on', i === s));
+}
+addEventListener('scroll', paintAlign, { passive: true });
+addEventListener('resize', paintAlign);
+paintAlign();
+
+/* ---------- agenda ---------- */
+const TOPTS = ['Avaliação geral', 'Clareamento', 'Alinhadores invisíveis', 'Implantes', 'Lentes de contato dental', 'Odontopediatria'];
+const book = { t: 'Avaliação geral', d: null, h: null };
+const tOpts = $('#tOpts');
+function chooseT(t) { book.t = t; paintBook(); }
+tOpts.innerHTML = TOPTS.map((t) => `<button type="button" class="opt">${t}</button>`).join('');
+tOpts.onclick = (e) => { const b = e.target.closest('.opt'); if (b) chooseT(b.textContent); };
+const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const dayList = [];
+for (let k = 1; dayList.length < 7; k++) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + k); if (d.getDay() !== 0) dayList.push(d); }
+book.d = dayList[0];
+$('#days').innerHTML = dayList.map((d, i) => `<button type="button" class="day" data-i="${i}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></button>`).join('');
+$('#days').onclick = (e) => { const b = e.target.closest('.day'); if (b) { book.d = dayList[+b.dataset.i]; book.h = null; paintBook(); } };
+function slotsFor(d) {
+  const end = d.getDay() === 6 ? 12 : 18, out = [];
+  for (let h = 8; h < end; h += 1) for (const m of ['00', '30']) {
+    const seed = Math.sin(d.getDate() * 13.1 + h * 7.7 + (m === '30' ? 3.3 : 0)) * 1e4;
+    out.push({ t: `${String(h).padStart(2, '0')}:${m}`, busy: seed - Math.floor(seed) < 0.38 });
+  }
+  return out;
+}
+$('#times').onclick = (e) => { const b = e.target.closest('.time'); if (b && !b.disabled) { book.h = b.textContent; paintBook(); } };
+function paintBook() {
+  tOpts.querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === book.t)));
+  $('#days').querySelectorAll('.day').forEach((b) => b.setAttribute('aria-pressed', String(dayList[+b.dataset.i] === book.d)));
+  $('#times').innerHTML = slotsFor(book.d).map((s) => `<button type="button" class="time" ${s.busy ? 'disabled aria-label="' + s.t + ' ocupado"' : ''} aria-pressed="${s.t === book.h}">${s.t}</button>`).join('');
+  $('#sT').textContent = book.t;
+  $('#sD').textContent = `${WD[book.d.getDay()]}, ${book.d.getDate()} de ${MON[book.d.getMonth()]}`;
+  $('#sH').textContent = book.h || 'Escolha um horário';
+}
+paintBook();
+$('#bookForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const done = $('#done');
+  if (!book.h) { done.textContent = 'Escolha um horário ao lado para continuar.'; done.classList.add('on'); return; }
+  const nome = new FormData(e.target).get('nome').trim().split(' ')[0];
+  done.textContent = `Tudo certo, ${nome}! ${book.t} em ${$('#sD').textContent}, às ${book.h}. (Agendamento de demonstração.)`;
+  done.classList.add('on');
+});
+}
+</script>
+</body>
+</html>

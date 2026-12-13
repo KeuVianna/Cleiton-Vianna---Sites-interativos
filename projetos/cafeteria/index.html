@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torra & Tempo — Café de torra própria</title>
+<meta name="claude:search" content="Site fictício de uma cafeteria de torra própria, feito como projeto de portfólio. Xícara de porcelana em 3D com latte art e vapor que gira com o mouse, montador de bebida com preço ao vivo e pedido, cardápio em abas, controle deslizante de torra que muda as notas de sabor e reserva de mesa. Visual escuro de café expresso com creme e caramelo.">
+<meta name="description" content="Torra & Tempo: cafeteria fictícia de torra própria. Projeto de demonstração de Cleiton Viana.">
+<meta name="theme-color" content="#1A0F0A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A0F0A'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='19' fill='%23C8894D' transform='rotate(30 32 32)'/%3E%3Cpath d='M26 18c8 8 4 20 12 28' stroke='%231A0F0A' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --esp:#1A0F0A; --roast:#2C1A12; --bark:#3B2418; --cream:#F4EADC; --paper:#FBF6EF;
+  --caramel:#C8894D; --caramel-2:#E2AE75; --ink:#24160F; --muted:#7A6455; --line:rgba(36,22,15,.12);
+  --serif:"Gloock", Georgia, serif; --sans:"Outfit", system-ui, sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font:400 16px/1.6 var(--sans);color:var(--ink);background:var(--paper);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.04;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+img,svg{display:block}
+:focus-visible{outline:2px solid var(--caramel);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:30;transition:background .4s,box-shadow .4s}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:76px}
+.scrolled .nav{background:rgba(26,15,10,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);font-family:var(--serif);font-size:22px}
+.logo svg{width:30px;height:30px}
+.nav nav{display:flex;gap:6px;margin-left:auto}
+.nav nav a{color:rgba(244,234,220,.75);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:999px;transition:.2s}
+.nav nav a:hover{color:var(--cream);background:rgba(255,255,255,.08)}
+.bag{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(244,234,220,.25);background:transparent;color:var(--cream)}
+.bag svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bag b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--caramel);color:var(--esp);font-size:12px;display:grid;place-items:center;transform:scale(0);transition:transform .3s cubic-bezier(.3,.7,.4,1.6)}
+.bag.has b{transform:scale(1)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;border:0;font-weight:600;font-size:15px;text-decoration:none;background:var(--caramel);color:var(--esp);transition:transform .25s cubic-bezier(.3,.7,.4,1.4),background .25s,box-shadow .25s;box-shadow:0 10px 30px -10px rgba(200,137,77,.7)}
+.btn:hover{transform:translateY(-2px);background:var(--caramel-2)}
+.btn--line{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1px rgba(244,234,220,.35)}
+.btn--line:hover{background:rgba(255,255,255,.08)}
+.btn--dark{background:var(--esp);color:var(--cream);box-shadow:none}
+.btn--dark:hover{background:var(--bark)}
+
+/* hero */
+.hero{position:relative;min-height:100svh;background:radial-gradient(90% 70% at 70% 45%,#4A2A1A 0%,var(--roast) 45%,var(--esp) 100%);color:var(--cream);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(transparent,rgba(26,15,10,.6));pointer-events:none}
+.hero .wrap{position:relative;z-index:2;min-height:100svh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:20px;padding:110px 0 70px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--caramel-2);margin-bottom:22px}
+.kicker i{width:34px;height:1px;background:currentColor}
+.hero h1{font-size:clamp(52px,7.4vw,108px)}
+.hero h1 em{font-style:normal;color:var(--caramel-2)}
+.hero .lead{margin-top:24px;max-width:470px;font-size:18px;font-weight:300;color:rgba(244,234,220,.8)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.facts{display:flex;gap:34px;margin-top:48px;flex-wrap:wrap}
+.facts div{display:grid}
+.facts b{font-family:var(--serif);font-weight:400;font-size:34px;color:var(--cream)}
+.facts span{font-size:13px;color:rgba(244,234,220,.6)}
+#cup3d{position:relative;height:min(78vh,720px);cursor:grab;touch-action:pan-y}
+#cup3d:active{cursor:grabbing}
+#cup3d canvas{width:100%!important;height:100%!important;display:block}
+#cup3d .tip{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font-size:13px;color:rgba(244,234,220,.55);white-space:nowrap;pointer-events:none}
+#cup3d.no-gl{background:radial-gradient(circle at 50% 55%,var(--caramel) 0 22%,transparent 23%)}
+
+/* faixa */
+.ticker{background:var(--caramel);color:var(--esp);overflow:hidden;white-space:nowrap;padding:16px 0;font-family:var(--serif);font-size:26px}
+.ticker div{display:inline-flex;gap:40px;animation:tick 32s linear infinite;padding-right:40px}
+.ticker span::after{content:"✦";margin-left:40px;font-size:16px;vertical-align:middle}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+section{padding:120px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:56px;flex-wrap:wrap}
+.head h2{font-size:clamp(38px,5vw,64px);max-width:640px}
+.head p{max-width:400px;color:var(--muted);font-size:17px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--caramel);margin-bottom:14px}
+
+/* montador */
+.builder{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:stretch}
+.stage{position:relative;border-radius:32px;background:radial-gradient(70% 60% at 50% 40%,#FFF8EE,#EADBC6);display:grid;place-items:center;min-height:560px;overflow:hidden}
+.stage .price{position:absolute;top:26px;left:28px;font-family:var(--serif);font-size:44px}
+.stage .price small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.stage .name{position:absolute;bottom:26px;left:28px;right:28px;font-size:15px;color:var(--muted)}
+.glass{position:relative;width:220px;height:300px;transition:width .5s cubic-bezier(.3,.7,.4,1.2),height .5s cubic-bezier(.3,.7,.4,1.2)}
+.glass[data-size=P]{width:180px;height:240px}
+.glass[data-size=G]{width:250px;height:340px}
+.glass .shell{position:absolute;inset:0;border-radius:10px 10px 46px 46px;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 30%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.4));box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 40px 60px -30px rgba(60,30,15,.45);overflow:hidden}
+.glass .layers{position:absolute;inset:6px 6px 6px;border-radius:6px 6px 40px 40px;overflow:hidden;display:flex;flex-direction:column-reverse}
+.layer{height:0;transition:height .6s cubic-bezier(.3,.7,.4,1),background .4s;flex:none}
+.l-coffee{background:linear-gradient(90deg,#2B160C,#4A2716 50%,#2B160C)}
+.l-milk{background:linear-gradient(90deg,#C99A6E,#E0B98F 50%,#C99A6E)}
+.l-foam{background:linear-gradient(180deg,#FFF7EA,#F1DFC6);border-radius:0}
+.l-syrup{background:linear-gradient(90deg,#B86B25,#D99044)}
+.ice{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+.ice i{position:absolute;width:46px;height:46px;border-radius:8px;background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);transform:rotate(var(--r))}
+.cold .ice{opacity:1}
+.cream{position:absolute;left:50%;top:-34px;transform:translateX(-50%) scale(0);width:150px;height:70px;transition:transform .5s cubic-bezier(.3,.7,.4,1.5)}
+.cream span{position:absolute;bottom:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#F6E9D6)}
+.has-cream .cream{transform:translateX(-50%) scale(1)}
+.dust{position:absolute;inset:6px;border-radius:6px 6px 40px 40px;pointer-events:none;opacity:0;transition:opacity .4s;background-image:radial-gradient(#8A4B22 1.2px,transparent 1.5px);background-size:14px 11px;mask:linear-gradient(#000 0 18%,transparent 26%);-webkit-mask:linear-gradient(#000 0 18%,transparent 26%)}
+.has-cinnamon .dust{opacity:.5}
+.opts{display:grid;gap:26px;align-content:start}
+.opt h3{font-family:var(--sans);font-weight:600;font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between}
+.opt h3 span{font-weight:400;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 16px;font-size:15px;display:flex;align-items:center;gap:10px;transition:.2s;min-height:48px}
+.pill small{color:var(--muted);font-size:13px}
+.pill:hover{border-color:var(--caramel)}
+.pill[aria-pressed=true]{background:var(--esp);color:var(--cream);border-color:var(--esp)}
+.pill[aria-pressed=true] small{color:var(--caramel-2)}
+.add{display:flex;gap:12px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff}
+.qty button{width:46px;height:46px;border:0;background:none;font-size:20px}
+.qty output{min-width:24px;text-align:center;font-weight:600}
+
+/* cardápio */
+.menu-sec{background:var(--cream)}
+.tabs{display:flex;gap:8px;margin-bottom:40px;flex-wrap:wrap}
+.tab{border:0;background:transparent;font-size:17px;padding:10px 20px;border-radius:999px;color:var(--muted)}
+.tab[aria-selected=true]{background:var(--esp);color:var(--cream)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:6px 70px}
+.item{display:grid;grid-template-columns:auto 1fr auto auto;align-items:baseline;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);animation:up .5s both}
+.item h3{font-size:24px}
+.item i{border-bottom:2px dotted rgba(36,22,15,.25);transform:translateY(-6px)}
+.item b{font-family:var(--serif);font-weight:400;font-size:22px;color:var(--bark)}
+.item p{grid-column:1/-1;color:var(--muted);font-size:15px;margin-top:-4px}
+.plus{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;transition:.2s;align-self:center}
+.plus:hover{background:var(--esp);color:var(--cream)}
+.item .tag{font-size:11px;font-weight:600;background:var(--caramel);color:var(--esp);padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle;font-family:var(--sans)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+
+/* torra */
+.roast{background:var(--esp);color:var(--cream)}
+.roast .head p{color:rgba(244,234,220,.65)}
+.roast-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.bean-big{width:min(380px,80%);margin:auto;filter:drop-shadow(0 40px 50px rgba(0,0,0,.5));transition:transform .2s}
+.range{width:100%;margin:30px 0 10px;appearance:none;height:10px;border-radius:5px;background:linear-gradient(90deg,#C49A6C,#8A5530,#4A2716,#1E100A);outline:none}
+.range::-webkit-slider-thumb{appearance:none;width:30px;height:30px;border-radius:50%;background:var(--cream);border:5px solid var(--caramel);cursor:grab}
+.range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--cream);border:5px solid var(--caramel);cursor:grab}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:rgba(244,234,220,.55)}
+.roast h3{font-size:44px;margin-top:6px}
+.notes{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 30px}
+.notes span{border:1px solid rgba(244,234,220,.25);border-radius:999px;padding:6px 14px;font-size:14px}
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:90px 1fr 34px;gap:14px;align-items:center;font-size:14px;color:rgba(244,234,220,.75)}
+.bar div{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--caramel-2);border-radius:3px;transition:width .5s cubic-bezier(.3,.7,.4,1)}
+
+/* visite */
+.visit{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:28px;padding:36px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;background:#E8F3E6;color:#2F6B2A;margin-bottom:20px}
+.status i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(47,107,42,.18)}
+.status.closed{background:#F6E6E1;color:#9A3B22}
+.hours{list-style:none;padding:0;margin:20px 0 0}
+.hours li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.hours li.today{font-weight:600}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+label.full{grid-column:1/-1}
+input,select{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-height:48px}
+input:focus,select:focus{outline:2px solid var(--caramel);border-color:transparent}
+.ok{grid-column:1/-1;display:none;padding:16px;border-radius:14px;background:#E8F3E6;color:#2F6B2A;font-size:15px}
+.ok.on{display:block}
+
+footer{background:var(--esp);color:rgba(244,234,220,.65);padding:60px 0 40px;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer .logo{font-size:26px}
+footer a{color:var(--caramel-2)}
+
+/* pedido */
+.drawer{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;visibility:hidden}
+.drawer.on{visibility:visible}
+.drawer .veil{position:absolute;inset:0;background:rgba(26,15,10,.5);opacity:0;transition:opacity .3s;border:0}
+.drawer.on .veil{opacity:1}
+.drawer aside{position:relative;width:min(420px,100%);height:100%;background:var(--paper);padding:30px;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.drawer.on aside{transform:none}
+.drawer h2{font-size:34px;margin-bottom:20px}
+.close{position:absolute;top:22px;right:22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px}
+.lines{list-style:none;padding:0;margin:0;flex:1;overflow:auto}
+.lines li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.lines li small{display:block;color:var(--muted);font-size:13px}
+.lines button{border:0;background:none;color:var(--muted);font-size:18px;width:36px;height:36px}
+.empty{color:var(--muted)}
+.total{display:flex;justify-content:space-between;font-family:var(--serif);font-size:28px;padding:20px 0}
+.toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--esp);color:var(--cream);padding:14px 20px;border-radius:14px;font-size:15px;transition:.3s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.demo-note{font-size:13px;color:var(--muted);margin-top:10px}
+
+[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+[data-reveal].in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .nav nav{display:none}
+  .nav .wrap{justify-content:space-between}
+  .hero .wrap{grid-template-columns:1fr;padding-top:100px;gap:0}
+  #cup3d{height:56vh;order:-1;margin-top:-10px}
+  .hero h1{font-size:clamp(46px,13vw,72px)}
+  .facts{gap:24px;margin-top:36px}
+  section{padding:80px 0}
+  .builder,.roast-grid,.visit,.menu{grid-template-columns:1fr}
+  .stage{min-height:0;padding:120px 0 80px}
+  .stage .price{font-size:36px}
+  .menu{gap:0}
+  form{grid-template-columns:1fr}
+  .card{padding:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  [data-reveal]{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#topo"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="9" ry="13" fill="#C8894D" transform="rotate(28 16 16)"/><path d="M11 6c6 6 2 14 10 20" stroke="#1A0F0A" stroke-width="2" fill="none"/></svg>Torra & Tempo</a>
+    <nav aria-label="Seções"><a href="#montar">Monte seu café</a><a href="#cardapio">Cardápio</a><a href="#torra">Nossa torra</a><a href="#visite">Visite</a></nav>
+    <button class="bag" id="bagBtn" aria-label="Abrir pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="bagCount">0</b></button>
+  </div>
+</header>
+
+<main id="topo">
+  <section class="hero" aria-labelledby="t1">
+    <div class="wrap">
+      <div>
+        <p class="kicker" data-reveal><i></i>Café de torra própria desde 2016</p>
+        <h1 id="t1" data-reveal>Café é tempo <em>bem passado.</em></h1>
+        <p class="lead" data-reveal>Grãos do sul da Bahia, torrados aqui, toda semana, em lotes pequenos. Peça do seu jeito ou sente com calma.</p>
+        <div class="ctas" data-reveal>
+          <a class="btn" href="#montar">Monte seu café</a>
+          <a class="btn btn--line" href="#visite">Reservar mesa</a>
+        </div>
+        <div class="facts" data-reveal>
+          <div><b>12</b><span>origens na casa</span></div>
+          <div><b>48h</b><span>da torra à xícara</span></div>
+          <div><b>7h</b><span>abrimos cedo</span></div>
+        </div>
+      </div>
+      <div id="cup3d" aria-label="Xícara de café em 3D. Arraste para girar."><span class="tip">arraste para girar a xícara</span></div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div><span>Espresso</span><span>Coado na hora</span><span>Cold brew</span><span>Pão de queijo</span><span>Bolo de fubá</span><span>Cappuccino</span><span>Torra da semana</span><span>Espresso</span><span>Coado na hora</span><span>Cold brew</span><span>Pão de queijo</span><span>Bolo de fubá</span><span>Cappuccino</span><span>Torra da semana</span></div></div>
+
+  <!-- MONTE SEU CAFÉ -->
+  <section id="montar" aria-labelledby="t2">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><p class="eyebrow">Monte seu café</p><h2 id="t2">Do seu jeito, gole por gole.</h2></div>
+        <p>Escolha a base, o leite e os extras. O copo e o preço mudam na hora.</p>
+      </div>
+      <div class="builder">
+        <div class="stage" data-reveal>
+          <div class="price" aria-live="polite"><small>Total</small><span id="price">R$ 7,00</span></div>
+          <div class="glass" id="glass" data-size="M">
+            <div class="cream" aria-hidden="true"><span style="left:10px;width:70px;height:46px"></span><span style="left:45px;width:70px;height:62px"></span><span style="left:80px;width:62px;height:44px"></span></div>
+            <div class="shell"><div class="layers"><i class="layer l-coffee" id="lCoffee"></i><i class="layer l-syrup" id="lSyrup"></i><i class="layer l-milk" id="lMilk"></i><i class="layer l-foam" id="lFoam"></i></div>
+              <div class="ice" aria-hidden="true"><i style="left:22%;bottom:30%;--r:12deg"></i><i style="left:48%;bottom:44%;--r:-18deg"></i><i style="left:30%;bottom:58%;--r:30deg"></i></div>
+              <div class="dust"></div>
+            </div>
+          </div>
+          <p class="name" id="drinkName">Espresso · Médio</p>
+        </div>
+        <div class="opts" data-reveal>
+          <div class="opt"><h3>Base</h3><div class="pills" data-group="base"></div></div>
+          <div class="opt"><h3>Leite</h3><div class="pills" data-group="milk"></div></div>
+          <div class="opt"><h3>Extras <span>quantos quiser</span></h3><div class="pills" data-group="extra" data-multi></div></div>
+          <div class="opt"><h3>Tamanho</h3><div class="pills" data-group="size"></div></div>
+          <div class="add">
+            <div class="qty"><button type="button" id="qMinus" aria-label="Diminuir quantidade">−</button><output id="qty">1</output><button type="button" id="qPlus" aria-label="Aumentar quantidade">+</button></div>
+            <button class="btn btn--dark" id="addBtn" type="button">Adicionar ao pedido</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDÁPIO -->
+  <section class="menu-sec" id="cardapio" aria-labelledby="t3">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><p class="eyebrow">Cardápio</p><h2 id="t3">Pra acompanhar o café.</h2></div>
+        <p>Tudo feito aqui, no mesmo dia. O que acaba, acaba.</p>
+      </div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="menu" id="menu" role="tabpanel"></div>
+    </div>
+  </section>
+
+  <!-- TORRA -->
+  <section class="roast" id="torra" aria-labelledby="t4">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><p class="eyebrow">Nossa torra</p><h2 id="t4">O mesmo grão, quatro cafés.</h2></div>
+        <p>A torra muda tudo. Arraste e veja o que acontece com o sabor.</p>
+      </div>
+      <div class="roast-grid">
+        <svg class="bean-big" id="bean" viewBox="0 0 200 260" aria-hidden="true" data-reveal>
+          <defs><radialGradient id="bg" cx="38%" cy="30%" r="80%"><stop offset="0" id="s1" stop-color="#9A6038"/><stop offset="1" id="s2" stop-color="#3A1E10"/></radialGradient></defs>
+          <ellipse cx="100" cy="130" rx="86" ry="120" fill="url(#bg)"/>
+          <path d="M92 14c-26 40 30 80 6 120s24 70 10 112" stroke="rgba(0,0,0,.45)" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <ellipse cx="68" cy="70" rx="18" ry="34" fill="rgba(255,255,255,.14)" transform="rotate(-18 68 70)"/>
+        </svg>
+        <div data-reveal>
+          <input class="range" type="range" min="0" max="100" value="45" id="roast" aria-label="Nível de torra">
+          <div class="scale"><span>Clara</span><span>Média</span><span>Média-escura</span><span>Escura</span></div>
+          <h3 id="roastName">Média</h3>
+          <div class="notes" id="notes"></div>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISITE -->
+  <section id="visite" aria-labelledby="t5">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><p class="eyebrow">Visite</p><h2 id="t5">Tem mesa esperando.</h2></div>
+        <p>Rua das Acácias, 120 · Centro. Wi-fi, tomadas e silêncio até as 10h.</p>
+      </div>
+      <div class="visit">
+        <div class="card" data-reveal>
+          <span class="status" id="status"><i></i><span>Aberto agora</span></span>
+          <h3 style="font-size:34px">Horários</h3>
+          <ul class="hours" id="hours"></ul>
+        </div>
+        <div class="card" data-reveal>
+          <h3 style="font-size:34px;margin-bottom:22px">Reservar mesa</h3>
+          <form id="resForm">
+            <label class="full">Nome<input required name="nome" autocomplete="name" placeholder="Como devemos te chamar?"></label>
+            <label>Dia<input required type="date" name="dia" id="resDate"></label>
+            <label>Horário<select name="hora" id="resTime"></select></label>
+            <label class="full">Pessoas<select name="pessoas"><option>1 pessoa</option><option selected>2 pessoas</option><option>3 pessoas</option><option>4 pessoas</option><option>5 ou mais</option></select></label>
+            <button class="btn btn--dark full" style="grid-column:1/-1;justify-content:center">Confirmar reserva</button>
+            <p class="ok" id="resOk" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">Torra & Tempo</span>
+    <span>Projeto fictício de demonstração, criado por <a href="../../">Cleiton Viana</a>. Nomes, preços e endereço são inventados.</span>
+  </div>
+</footer>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <button class="veil" id="veil" aria-label="Fechar pedido" tabindex="-1"></button>
+  <aside role="dialog" aria-modal="true" aria-labelledby="dt">
+    <button class="close" id="closeBag" aria-label="Fechar">✕</button>
+    <h2 id="dt">Seu pedido</h2>
+    <ul class="lines" id="lines"></ul>
+    <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
+    <button class="btn" id="checkout" style="justify-content:center">Finalizar pedido</button>
+    <p class="demo-note">Demonstração: num site real, o pedido seguiria para o WhatsApp da cafeteria.</p>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+let toastT;
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); };
+
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 30), { passive: true });
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+/* ---------- monte seu café ---------- */
+const OPTS = {
+  base: [{ id: 'esp', n: 'Espresso', p: 7 }, { id: 'coado', n: 'Coado', p: 9 }, { id: 'cold', n: 'Cold brew', p: 14 }],
+  milk: [{ id: 'none', n: 'Sem leite', p: 0 }, { id: 'int', n: 'Integral', p: 2 }, { id: 'aveia', n: 'Aveia', p: 3.5 }],
+  extra: [{ id: 'caramelo', n: 'Caramelo', p: 2.5 }, { id: 'canela', n: 'Canela', p: 1 }, { id: 'chantilly', n: 'Chantilly', p: 3 }, { id: 'shot', n: 'Shot extra', p: 4 }],
+  size: [{ id: 'P', n: 'Pequeno', p: 0 }, { id: 'M', n: 'Médio', p: 3 }, { id: 'G', n: 'Grande', p: 5 }]
+};
+const state = { base: 'esp', milk: 'none', extra: new Set(), size: 'M', qty: 1 };
+document.querySelectorAll('[data-group]').forEach((box) => {
+  const g = box.dataset.group;
+  box.innerHTML = OPTS[g].map((o) => `<button type="button" class="pill" data-v="${o.id}" aria-pressed="false">${o.n}${o.p ? `<small>${g === 'base' ? '' : '+'}${brl(o.p)}</small>` : ''}</button>`).join('');
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.pill'); if (!b) return;
+    if (g === 'extra') state.extra.has(b.dataset.v) ? state.extra.delete(b.dataset.v) : state.extra.add(b.dataset.v);
+    else state[g] = b.dataset.v;
+    render();
+  });
+});
+const find = (g, id) => OPTS[g].find((o) => o.id === id);
+function unitPrice() { return find('base', state.base).p + find('milk', state.milk).p + find('size', state.size).p + [...state.extra].reduce((s, id) => s + find('extra', id).p, 0); }
+function drinkName() {
+  const parts = [find('base', state.base).n];
+  if (state.milk !== 'none') parts.push('com leite ' + (state.milk === 'aveia' ? 'de aveia' : 'integral'));
+  const ex = [...state.extra].map((id) => find('extra', id).n.toLowerCase());
+  return parts.join(' ') + (ex.length ? ' + ' + ex.join(', ') : '') + ' · ' + find('size', state.size).n;
+}
+function render() {
+  document.querySelectorAll('[data-group]').forEach((box) => box.querySelectorAll('.pill').forEach((b) => {
+    const g = box.dataset.group;
+    b.setAttribute('aria-pressed', String(g === 'extra' ? state.extra.has(b.dataset.v) : state[g] === b.dataset.v));
+  }));
+  const glass = $('#glass');
+  glass.dataset.size = state.size;
+  glass.classList.toggle('cold', state.base === 'cold');
+  glass.classList.toggle('has-cream', state.extra.has('chantilly'));
+  glass.classList.toggle('has-cinnamon', state.extra.has('canela'));
+  const milk = state.milk !== 'none';
+  let coffee = state.base === 'esp' ? 26 : state.base === 'coado' ? 70 : 62;
+  if (state.extra.has('shot')) coffee += 10;
+  if (milk && state.base === 'esp') coffee = 22;
+  const syrup = state.extra.has('caramelo') ? 8 : 0;
+  const milkH = milk ? (state.base === 'esp' ? 46 : 18) : 0;
+  const foam = milk && state.base !== 'cold' ? 12 : state.base === 'esp' && !milk ? 5 : 0;
+  $('#lCoffee').style.height = coffee + '%';
+  $('#lSyrup').style.height = syrup + '%';
+  $('#lMilk').style.height = milkH + '%';
+  $('#lFoam').style.height = foam + '%';
+  $('#lFoam').style.background = state.base === 'esp' && !milk ? 'linear-gradient(#C98A55,#A0632F)' : '';
+  $('#lMilk').style.background = state.base === 'cold' && milk ? 'linear-gradient(90deg,#B98A62,#D4AA80 50%,#B98A62)' : '';
+  $('#price').textContent = brl(unitPrice() * state.qty);
+  $('#drinkName').textContent = (state.qty > 1 ? state.qty + '× ' : '') + drinkName();
+  $('#qty').textContent = state.qty;
+}
+$('#qMinus').onclick = () => { state.qty = Math.max(1, state.qty - 1); render(); };
+$('#qPlus').onclick = () => { state.qty = Math.min(9, state.qty + 1); render(); };
+
+/* pedido */
+const cart = [];
+function paintCart() {
+  const n = cart.reduce((s, l) => s + l.qty, 0);
+  $('#bagCount').textContent = n;
+  $('#bagBtn').classList.toggle('has', n > 0);
+  $('#lines').innerHTML = cart.length ? cart.map((l, i) => `<li><div>${l.qty}× ${l.name}<small>${brl(l.unit)} cada</small></div><b>${brl(l.unit * l.qty)}</b><button type="button" data-rm="${i}" aria-label="Remover">✕</button></li>`).join('') : '<li class="empty">Seu pedido está vazio. Monte um café ou escolha no cardápio.</li>';
+  $('#total').textContent = brl(cart.reduce((s, l) => s + l.unit * l.qty, 0));
+}
+function addLine(name, unit, qty = 1) {
+  const same = cart.find((l) => l.name === name);
+  same ? (same.qty += qty) : cart.push({ name, unit, qty });
+  paintCart();
+  toast(`${qty}× ${name} no pedido`);
+}
+$('#addBtn').onclick = () => { addLine(drinkName(), unitPrice(), state.qty); state.qty = 1; render(); };
+$('#lines').onclick = (e) => { const b = e.target.closest('[data-rm]'); if (b) { cart.splice(+b.dataset.rm, 1); paintCart(); } };
+const drawer = $('#drawer');
+const openBag = (v) => { drawer.classList.toggle('on', v); drawer.setAttribute('aria-hidden', String(!v)); if (v) $('#closeBag').focus(); };
+$('#bagBtn').onclick = () => openBag(true);
+$('#closeBag').onclick = $('#veil').onclick = () => openBag(false);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') openBag(false); });
+$('#checkout').onclick = () => { if (!cart.length) return toast('Adicione algo antes de finalizar.'); toast('Pedido de demonstração recebido. Obrigado!'); cart.length = 0; paintCart(); setTimeout(() => openBag(false), 900); };
+
+/* ---------- cardápio ---------- */
+const MENU = {
+  'Cafés': [
+    ['Espresso da casa', 7, 'Blend de Piatã e Barra do Choça, torra média. Doce e encorpado.'],
+    ['Coado na V60', 12, 'Escolha a origem do dia. Preparado na hora, sem pressa.', 'Favorito'],
+    ['Cappuccino', 13, 'Espresso, leite vaporizado e espuma fina, com canela se quiser.'],
+    ['Cold brew com tônica', 16, 'Extraído a frio por 18 horas, com tônica e casca de laranja.'],
+    ['Mocha', 15, 'Espresso, chocolate 70% e leite. Para dias nublados.'],
+    ['Affogato', 17, 'Uma bola de sorvete de creme afogada num espresso duplo.']
+  ],
+  'Comidinhas': [
+    ['Pão de queijo', 6, 'Com queijo da Serra, sai do forno a cada hora.', 'Favorito'],
+    ['Tostex de parma', 22, 'Pão de fermentação natural, parma, muçarela e rúcula.'],
+    ['Croissant na manteiga', 11, 'Folhado, assado de manhã cedo.'],
+    ['Torrada com abacate', 19, 'Abacate, limão, pimenta-do-reino e ovo pochê.']
+  ],
+  'Doces': [
+    ['Bolo de fubá cremoso', 10, 'A receita da avó da casa, servido morno.'],
+    ['Cookie de chocolate', 9, 'Casquinha crocante e meio mole por dentro.', 'Novo'],
+    ['Torta de limão', 14, 'Base amanteigada, creme azedinho e merengue maçaricado.'],
+    ['Brownie com nozes', 12, 'Denso, com chocolate meio amargo.']
+  ]
+};
+const tabs = $('#tabs'); let cur = 'Cafés';
+function paintMenu() {
+  tabs.innerHTML = Object.keys(MENU).map((k) => `<button class="tab" role="tab" aria-selected="${k === cur}">${k}</button>`).join('');
+  $('#menu').innerHTML = MENU[cur].map(([n, p, d, tag], i) => `<div class="item" style="animation-delay:${i * 50}ms"><h3>${n}${tag ? `<span class="tag">${tag}</span>` : ''}</h3><i></i><b>${brl(p)}</b><button type="button" class="plus" data-i="${i}" aria-label="Adicionar ${n} ao pedido">+</button><p>${d}</p></div>`).join('');
+}
+tabs.onclick = (e) => { const b = e.target.closest('.tab'); if (b) { cur = b.textContent; paintMenu(); } };
+$('#menu').onclick = (e) => { const b = e.target.closest('.plus'); if (!b) return; const [n, p] = MENU[cur][+b.dataset.i]; addLine(n, p); };
+paintMenu();
+
+/* ---------- torra ---------- */
+const ROAST = [
+  { at: 0, n: 'Clara', notes: ['Frutas vermelhas', 'Floral', 'Cítrico'], v: [90, 35, 60, 15], c: ['#C49A6C', '#7A4E2C'] },
+  { at: 35, n: 'Média', notes: ['Caramelo', 'Mel', 'Amêndoas'], v: [60, 60, 85, 35], c: ['#9A6038', '#3A1E10'] },
+  { at: 68, n: 'Média-escura', notes: ['Chocolate', 'Castanhas', 'Rapadura'], v: [35, 80, 65, 60], c: ['#6E3E22', '#24120A'] },
+  { at: 100, n: 'Escura', notes: ['Cacau amargo', 'Defumado', 'Especiarias'], v: [15, 92, 35, 88], c: ['#3E2214', '#120804'] }
+];
+const LABELS = ['Acidez', 'Corpo', 'Doçura', 'Amargor'];
+$('#bars').innerHTML = LABELS.map((l) => `<div class="bar"><span>${l}</span><div><i></i></div><b>0</b></div>`).join('');
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const rgb = (c) => `rgb(${c.join(',')})`;
+function paintRoast() {
+  const x = +$('#roast').value;
+  let i = 0; while (i < ROAST.length - 2 && x > ROAST[i + 1].at) i++;
+  const a = ROAST[i], b = ROAST[i + 1], t = (x - a.at) / (b.at - a.at);
+  const near = t < 0.5 ? a : b;
+  $('#roastName').textContent = near.n;
+  $('#notes').innerHTML = near.notes.map((n) => `<span>${n}</span>`).join('');
+  const v = mix(a.v, b.v, t);
+  document.querySelectorAll('.bar').forEach((el, k) => { el.querySelector('i').style.width = v[k] + '%'; el.querySelector('b').textContent = v[k]; });
+  $('#s1').setAttribute('stop-color', rgb(mix(hex(a.c[0]), hex(b.c[0]), t)));
+  $('#s2').setAttribute('stop-color', rgb(mix(hex(a.c[1]), hex(b.c[1]), t)));
+  $('#bean').style.transform = `rotate(${(x - 50) * 0.25}deg) scale(${1 - x / 1000})`;
+}
+$('#roast').addEventListener('input', paintRoast);
+paintRoast();
+
+/* ---------- visite ---------- */
+const HOURS = [['Domingo', 8, 13], ['Segunda', 7, 19], ['Terça', 7, 19], ['Quarta', 7, 19], ['Quinta', 7, 19], ['Sexta', 7, 20], ['Sábado', 8, 18]];
+const now = new Date(), d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
+$('#hours').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((i) => `<li class="${i === d ? 'today' : ''}"><span>${HOURS[i][0]}${i === d ? ' (hoje)' : ''}</span><span>${HOURS[i][1]}h às ${HOURS[i][2]}h</span></li>`).join('');
+const open = h >= HOURS[d][1] && h < HOURS[d][2];
+const st = $('#status'); st.classList.toggle('closed', !open);
+st.querySelector('span').textContent = open ? `Aberto agora · fecha às ${HOURS[d][2]}h` : 'Fechado agora · abrimos ' + (h < HOURS[d][1] ? `hoje às ${HOURS[d][1]}h` : `amanhã às ${HOURS[(d + 1) % 7][1]}h`);
+const pad = (n) => String(n).padStart(2, '0');
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const dateIn = $('#resDate'); dateIn.min = today; dateIn.value = today;
+function slots() {
+  const [y, m, dd] = dateIn.value.split('-').map(Number);
+  const wd = new Date(y, m - 1, dd).getDay(), [, a, b] = HOURS[wd];
+  const opts = [];
+  for (let t = a; t < b - 0.5; t += 0.5) opts.push(`${pad(Math.floor(t))}:${t % 1 ? '30' : '00'}`);
+  $('#resTime').innerHTML = opts.map((o) => `<option>${o}</option>`).join('');
+}
+dateIn.addEventListener('change', slots); slots();
+$('#resForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const [y, m, dd] = f.get('dia').split('-');
+  const ok = $('#resOk');
+  ok.textContent = `Pronto, ${f.get('nome').split(' ')[0]}! Mesa para ${f.get('pessoas')} em ${dd}/${m}, às ${f.get('hora')}. (Reserva de demonstração.)`;
+  ok.classList.add('on');
+});
+
+render(); paintCart();
+}
+</script>
+<script type="module" src="cup.js"></script>
+</body>
+</html>
