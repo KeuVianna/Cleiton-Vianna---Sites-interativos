@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeAtlasTextures, tileUV, tileAverage, blockIcon, waterfallTexture } from './textures.js';
 import { World, B, DEF, SX, SY, SZ, CHUNK, PLACES, PEDESTALS, buildChunk } from './world.js';
 import { initUI, toast } from './ui.js';
+import { createAudio } from './audio.js';
 
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -368,7 +369,7 @@ const SKY = [
 ].map((k) => ({ ...k, top: new THREE.Color(k.top), hor: new THREE.Color(k.hor), bot: new THREE.Color(k.bot), sun: new THREE.Color(k.sun) }));
 const cTmp = new THREE.Color();
 const NIGHT_FILL = new THREE.Color('#7083D6');
-let night = 0;
+let night = 0, lastAudioNight = -1;
 function setTimeOfDay(t) {
   const n = SKY.length - 1;
   const tt = Math.min(n, Math.max(0, (t / Math.max(1, keyList.length - 1)) * n));
@@ -390,6 +391,7 @@ function setTimeOfDay(t) {
   hemi.color.copy(cTmp.copy(skyU.top.value).lerp(skyU.horizon.value, 0.5)).lerp(NIGHT_FILL, night * 0.7);
   hemi.groundColor.setRGB(0.32, 0.26, 0.22).lerp(skyU.bottom.value, 0.3).multiplyScalar(1 - 0.5 * night);
   night = L(a.night, b.night);
+  if (Math.abs(night - lastAudioNight) > 0.02) { lastAudioNight = night; audio.setNight(night); }
   starMat.opacity = smooth(0.35, 1, night);
   matOpaque.emissiveIntensity = 0.75 + night * 2.4;
   cloudMat.emissive.setRGB(1, 1, 1).lerp(skyU.horizon.value, night);
@@ -478,42 +480,23 @@ addEventListener('keydown', (e) => {
   if (e.key === 'e' || e.key === 'E') setTool('place');
 });
 
-// ---------- som (sintetizado, sem arquivos) ----------
-let actx = null;
+// ---------- som (sintetizado, sem arquivos: ver src/audio.js) ----------
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } } };
-let muted = store.get('ilha-som') === 'off';
+const audio = createAudio();
 const soundBtn = $('#soundBtn');
-function paintSound() { soundBtn.setAttribute('aria-pressed', String(!muted)); soundBtn.querySelector('span').textContent = muted ? 'Som: não' : 'Som: sim'; }
-paintSound();
-soundBtn.addEventListener('click', () => { muted = !muted; store.set('ilha-som', muted ? 'off' : 'on'); paintSound(); });
-function sfx(kind, id) {
-  if (muted) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const now = actx.currentTime;
-    const len = kind === 'break' ? 0.16 : 0.09;
-    const buf = actx.createBuffer(1, Math.ceil(actx.sampleRate * len), actx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.2);
-    const src = actx.createBufferSource();
-    src.buffer = buf;
-    const filt = actx.createBiquadFilter();
-    filt.type = 'bandpass';
-    const name = DEF[id].name;
-    filt.frequency.value = /Vidro|Cristal/.test(name) ? 3200 : /Pedra|Tijolo|Concreto|Ouro/.test(name) ? 1500 : /Tábuas|Tronco/.test(name) ? 800 : 520;
-    filt.Q.value = 0.9;
-    const g = actx.createGain();
-    g.gain.value = kind === 'break' ? 0.45 : 0.3;
-    src.connect(filt).connect(g).connect(actx.destination);
-    src.start(now);
-    if (kind === 'place') {
-      const o = actx.createOscillator(), og = actx.createGain();
-      o.frequency.setValueAtTime(170, now); o.frequency.exponentialRampToValueAtTime(70, now + 0.08);
-      og.gain.setValueAtTime(0.35, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-      o.connect(og).connect(actx.destination); o.start(now); o.stop(now + 0.12);
-    }
-  } catch (e) { /* sem áudio */ }
+function paintSound() {
+  soundBtn.setAttribute('aria-pressed', String(audio.on));
+  soundBtn.setAttribute('aria-label', audio.on ? 'Desligar o som da ilha' : 'Ligar o som da ilha');
+  soundBtn.classList.toggle('is-on', audio.on);
 }
+paintSound();
+soundBtn.addEventListener('click', () => { audio.setEnabled(!audio.on); store.set('ilha-som', audio.on ? 'on' : 'off'); paintSound(); });
+// quem já ligou o som antes: volta a tocar no primeiro toque/clique (o navegador exige um gesto)
+if (store.get('ilha-som') === 'on') {
+  const resume = (e) => { if (!soundBtn.contains(e.target) && !audio.on) { audio.setEnabled(true); paintSound(); } };
+  addEventListener('pointerdown', resume, { once: true, capture: true });
+}
+const sfx = (kind, id) => audio.sfx(kind, DEF[id].name);
 
 // ---------- apontar, quebrar e colocar ----------
 const ray = new THREE.Raycaster();
