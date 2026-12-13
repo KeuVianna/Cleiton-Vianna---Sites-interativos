@@ -11,6 +11,9 @@
   var IMG_ASPECT = 1530 / 2720;          // largura / altura da foto
   var VP = [0.45, 0.54];                  // ponto de fuga na foto (0..1)
 
+  // grupo de pessoas (personagens.png): caixa em 0..1 na foto; fx/fy = pés
+  var PEOPLE = { x: 0.113, y: 0.5099, w: 0.487, h: 0.2512, fx: 0.357, fy: 0.7611, depth: 0.45 };
+
   var COMMON = [
     "#version 300 es",
     "precision highp float;",
@@ -72,6 +75,38 @@
     "  }",
     "  col=mix(col,col*vec3(0.93,1.0,1.08),0.4);",
     "  o=vec4(col,1.0);",
+    "}"
+  ].join("\n");
+
+  var VS_SPRITE = COMMON + [
+    "",
+    "uniform vec4 uBox; uniform float uD; uniform vec2 uAnchor; uniform vec2 uMove; uniform float uMS; uniform float uRefl;",
+    "out vec2 vTex; out float vFade;",
+    "void main(){",
+    "  vec2 c=vec2(float(gl_VertexID&1), float(gl_VertexID>>1));",
+    "  vTex=c; vFade=c.y;",
+    "  vec2 P0=uBox.xy+c*uBox.zw;",
+    // reflexo: espelhado abaixo dos pés, no asfalto molhado
+    "  if(uRefl>0.5) P0=vec2(uBox.x+c.x*uBox.z, uBox.y+uBox.w+(1.0-c.y)*uBox.w*0.85);",
+    "  vec2 P=uAnchor+(P0-uAnchor)*uMS+uMove;",
+    "  vec2 outp=uVP+(P-uVP)*S(uD)+uCam*(uD-0.3);",
+    "  vec2 suv=(outp-uCC)/uVis+0.5;",
+    "  gl_Position=vec4(suv.x*2.0-1.0, 1.0-suv.y*2.0, 0.0, 1.0);",
+    "}"
+  ].join("\n");
+
+  var FS_SPRITE = COMMON + [
+    "",
+    "uniform sampler2D uSprites; uniform float uAlpha; uniform float uRefl;",
+    "in vec2 vTex; in float vFade; out vec4 o;",
+    "void main(){",
+    "  vec2 uv=vTex;",
+    "  if(uRefl>0.5) uv.x+=sin(vTex.y*38.0+uTime*2.2)*0.010;",
+    "  vec4 s=texture(uSprites,uv);",
+    "  vec3 c=s.rgb*vec3(0.95,1.0,1.08);",
+    "  float a=uAlpha;",
+    "  if(uRefl>0.5){ a*=0.34*pow(vFade,1.6); c=mix(c,vec3(0.30,0.04,0.08)*s.a,0.25); }",
+    "  o=vec4(c*a, s.a*a);",
     "}"
   ].join("\n");
 
@@ -176,20 +211,23 @@
 
     var fontReady = (document.fonts && document.fonts.load) ? document.fonts.load("800 200px Poppins").catch(function () {}) : Promise.resolve();
     return Promise.all([
-      loadImg(BASE + "plano.jpg"), loadImg(BASE + "profundidade.png"), fontReady
+      loadImg(BASE + "plano.jpg"), loadImg(BASE + "profundidade.png"), loadImg(BASE + "personagens.png"), fontReady
     ]).then(function (r) {
       var pPlate = program(gl, VS_FULL, FS_PLATE, "plate");
       var pRain = program(gl, VS_FULL, FS_RAIN, "rain");
-      if (!pPlate || !pRain) return null;
+      var pSprite = program(gl, VS_SPRITE, FS_SPRITE, "sprite");
+      if (!pPlate || !pRain || !pSprite) return null;
 
       var tPlate = tex(gl, r[0], { mip: true });
       var tDepth = tex(gl, r[1], {});
+      var tPeople = tex(gl, r[2], { mip: true, premult: true });
       var title = makeTitle(opts.title || "CLEITON");
       var tTitle = tex(gl, title.canvas, { mip: true, premult: true });
       var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
 
       var st = {
-        p: 0, cam: [0, 0], vel: 0, t: 0, rainOff: 0, titleA: 0, rain: 1, haze: 1,
+        p: 0, cam: [0, 0], vel: 0, t: 0, rainOff: 0, titleA: 0, titleFade: 1, rain: 1, haze: 1,
+        dolly: 0, zoom: 1, camY: 0.4, walk: 0,
         scale: 1, w: 0, h: 0, vis: [1, 1], cc: [0.5, 0.5], cy0: 0.5, cy1: 0.5, tbox: [0.5, 0.34, 0.9, 0.1],
         frames: 0, acc: 0, live: true
       };
@@ -219,16 +257,16 @@
       function ease(x) { return x * x * (3 - 2 * x); }
 
       function common(u) {
-        var p = st.p, dolly = ease(p) * 0.95;
-        var cy = st.cy0 + (st.cy1 - st.cy0) * ease(Math.min(1, p * 1.15));
+        var vx = st.vis[0] / st.zoom, vy = st.vis[1] / st.zoom;
+        var cy = Math.min(1 - vy / 2, Math.max(vy / 2, st.camY));
         setU2(u, "uCC", 0.5, cy);
-        setU2(u, "uVis", st.vis[0], st.vis[1]);
+        setU2(u, "uVis", vx, vy);
         setU2(u, "uVP", VP[0], VP[1]);
         setU2(u, "uCam", st.cam[0], st.cam[1]);
-        setU1(u, "uDolly", dolly);
+        setU1(u, "uDolly", st.dolly);
         setU1(u, "uTime", st.t);
         setU2(u, "uRes", st.w, st.h);
-        return { cy: cy, dolly: dolly };
+        return { cy: cy, vx: vx, vy: vy };
       }
 
       function draw() {
@@ -239,12 +277,35 @@
         var cm = common(pPlate.u);
         bindTex(0, tPlate, pPlate.u.uPlate); bindTex(1, tDepth, pPlate.u.uDepth); bindTex(2, tTitle, pPlate.u.uTitle);
         gl.uniform4f(pPlate.u.uTitleBox, st.tbox[0], st.tbox[1], st.tbox[2], st.tbox[3]);
-        setU1(pPlate.u, "uTitleA", st.titleA);
+        setU1(pPlate.u, "uTitleA", st.titleA * st.titleFade);
         setU1(pPlate.u, "uTitleD", 0.10 + st.p * 0.35);
         setU1(pPlate.u, "uHaze", st.haze);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-        // 2) chuva
+        // 2) pessoas andando (com reflexo no asfalto)
+        var fade = 1 - Math.min(1, Math.max(0, (st.dolly - 0.6) / 0.4));
+        if (fade > 0.01) {
+          gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.useProgram(pSprite.p);
+          common(pSprite.u);
+          bindTex(0, tPeople, pSprite.u.uSprites);
+          var P = PEOPLE, walk = st.walk;
+          var step = Math.sin(walk * 300);
+          var mx = (VP[0] - P.fx) * walk + Math.sin(st.t * 1.4) * 0.0005 + step * 0.0006;
+          var my = (VP[1] - P.fy) * walk - Math.abs(step) * 0.0018;
+          for (var rf = 1; rf >= 0; rf--) {
+            gl.uniform4f(pSprite.u.uBox, P.x, P.y, P.w, P.h);
+            setU1(pSprite.u, "uD", P.depth);
+            setU2(pSprite.u, "uAnchor", P.fx, P.fy);
+            setU2(pSprite.u, "uMove", mx, my);
+            setU1(pSprite.u, "uMS", 1 - walk * 0.55);
+            setU1(pSprite.u, "uRefl", rf);
+            setU1(pSprite.u, "uAlpha", fade);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          }
+        }
+
+        // 3) chuva
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE);
         gl.useProgram(pRain.p);
@@ -252,7 +313,7 @@
         setU1(pRain.u, "uRain", st.rain * 0.85);
         setU1(pRain.u, "uRainOff", st.rainOff);
         setU1(pRain.u, "uAspect", st.w / st.h);
-        var vps = [(VP[0] - 0.5) / st.vis[0] + 0.5, (VP[1] - cm.cy) / st.vis[1] + 0.5];
+        var vps = [(VP[0] - 0.5) / cm.vx + 0.5, (VP[1] - cm.cy) / cm.vy + 0.5];
         setU2(pRain.u, "uVPs", vps[0], vps[1]);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }

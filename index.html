@@ -19,6 +19,22 @@
 <body>
   <a class="skip" href="#sobre">Pular para o conteúdo</a>
 
+  <!--
+    FUNDO FIXO DO SITE INTEIRO: a cidade. O WebGL (js/cidade3d.js) desenha a foto com
+    profundidade e a câmera vai entrando na cidade a cada seção. A <img> é o plano B.
+    Arquivos em assets/cidade/:
+      plano.jpg         a foto (também é o plano B, se o WebGL não existir)
+      profundidade.png  mapa de profundidade (claro = perto, escuro = longe)
+      personagens.png   as pessoas (PNG transparente) que andam sobre a rua
+  -->
+  <div class="bg" id="bg" aria-hidden="true">
+    <img class="bg__img" src="assets/cidade/plano.jpg" alt="" decoding="async" draggable="false">
+    <canvas class="bg__gl" id="gl"></canvas>
+    <div class="bg__dim" id="bgDim"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+
   <!-- ===== Navegação ===== -->
   <header class="nav" id="nav">
     <a class="nav__logo" href="#abertura" aria-label="Cleiton Viana — voltar ao início">CV<span>.</span></a>
@@ -35,19 +51,7 @@
     <!-- ===== 1. ABERTURA ===== -->
     <section class="hero" id="abertura" aria-label="Abertura">
       <div class="hero__stage" id="stage">
-        <!--
-          CIDADE REAL EM 3D: o WebGL (js/cidade3d.js) usa 2 arquivos de assets/cidade/:
-            plano.jpg         a foto (também é o plano B, se o WebGL não existir)
-            profundidade.png  mapa de profundidade (claro = perto, escuro = longe)
-
-        -->
-        <img class="hero__photo" src="assets/cidade/plano.jpg" alt="" aria-hidden="true" decoding="async" draggable="false">
-        <canvas class="hero__gl" id="gl" aria-hidden="true"></canvas>
-
         <h1 class="title" id="title"><span class="sr-only">Cleiton Viana — </span><span aria-hidden="true">CLEITON</span></h1>
-
-        <div class="vignette" aria-hidden="true"></div>
-        <div class="grain" aria-hidden="true"></div>
 
         <div class="hero__tag" id="heroTag">
           <p class="hero__role">Criador de sites interativos</p>

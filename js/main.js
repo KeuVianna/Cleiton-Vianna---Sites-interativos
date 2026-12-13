@@ -112,41 +112,51 @@
     var cleanups = [];
 
     /* ==========================================================
-       1. ABERTURA — cidade real em 3D (WebGL) com a câmera no scroll
+       1. ABERTURA + FUNDO — a cidade fixa; a câmera entra mais a cada seção
        ========================================================== */
-    var hero = $("#abertura"), glCanvas = $("#gl"), photo = $(".hero__photo");
-    var veil = document.createElement("div");
-    veil.className = "veil";
-    $("#stage").appendChild(veil);
+    var hero = $("#abertura"), glCanvas = $("#gl"), bgImg = $(".bg__img"), bgDim = $("#bgDim");
 
-    var alive = true, glc = null, heroLive = true, vel = 0;
-    var prog = { p: 0 };
+    var alive = true, glc = null, vel = 0;
+    var H = { p: 0 };                                     // progresso da abertura (scroll)
+    var sec = { dolly: 0, zoom: 0, camY: 0, dim: 0.0, walk: 0 };   // "estado" de cada seção
     var target = { x: 0, y: 0 }, camNow = { x: 0, y: 0 };
+    var ease = function (x) { return x * x * (3 - 2 * x); };
+    var sm = function (a, b, x) { return ease(Math.min(1, Math.max(0, (x - a) / (b - a)))); };
 
-    // a câmera avança conforme o scroll (prog.p vai de 0 a 1)
+    // abertura: a câmera avança (H.p de 0 a 1) enquanto a página fica fixa
     var cam = gsap.timeline({ defaults: { ease: "none" } });
-    cam.to(prog, { p: 1, duration: 1 }, 0)
-      .to(photo, { scale: 1.7, ease: "power2.in", duration: 1 }, 0)          // plano B (sem WebGL)
+    cam.to(H, { p: 1, duration: 1 }, 0)
       .to(".title", { opacity: 0, y: -40, duration: 0.3, ease: "power1.in" }, 0.35)
-      .to(".hero__tag", { opacity: 0, y: -30, duration: 0.14 }, 0)
-      .to(veil, { opacity: 1, duration: 0.2, ease: "power2.in" }, 0.84);
+      .to(".hero__tag", { opacity: 0, y: -30, duration: 0.14 }, 0);
 
     ScrollTrigger.create({
       trigger: hero, start: "top top", end: "+=300%",
       pin: true, scrub: 0.8, animation: cam, anticipatePin: 1,
       onUpdate: function (self) { vel = self.getVelocity(); }
     });
-    ScrollTrigger.create({
-      trigger: hero, start: "top bottom", end: "+=420%",
-      onToggle: function (s) { heroLive = s.isActive; }
-    });
-
-    // entrada do plano B (sem WebGL)
     var introFallback = function () {
       gsap.from(chars, { yPercent: 55, opacity: 0, scale: 1.08, duration: 1.3, stagger: 0.07, ease: "power3.out", clearProps: "transform,opacity" });
     };
     gsap.from(".hero__role", { opacity: 0, y: 12, duration: 1.2, delay: 1.2, ease: "power3.out" });
     gsap.from(".hero__hint", { opacity: 0, duration: 1, delay: 1.8 });
+
+    // plano B (sem WebGL): a foto se aproxima com o scroll da página inteira
+    gsap.to(bgImg, { scale: 1.7, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.6 } });
+
+    // cada seção leva a câmera mais fundo na cidade, até "virar a rua"
+    var STATES = {
+      abertura: { dolly: 0,    zoom: 0,    camY: 0,    dim: 0.0,  walk: 0 },
+      sobre:    { dolly: 0.10, zoom: 0.16, camY: 0.04, dim: 0.70, walk: 0.02 },
+      projetos: { dolly: 0.20, zoom: 0.30, camY: 0.06, dim: 0.74, walk: 0.04 },
+      faco:     { dolly: 0.30, zoom: 0.44, camY: 0.08, dim: 0.80, walk: 0.06 },
+      contato:  { dolly: 0.40, zoom: 0.60, camY: 0.05, dim: 0.72, walk: 0.08 }
+    };
+    var goTo = function (name) {
+      var t = STATES[name];
+      gsap.to(sec, { dolly: t.dolly, zoom: t.zoom, camY: t.camY, dim: t.dim, walk: t.walk, duration: 2.2, ease: "power3.inOut", overwrite: true,
+        onUpdate: function () { bgDim.style.opacity = sec.dim.toFixed(3); } });
+    };
+    bgDim.style.opacity = "0";
 
     // mouse (desktop) ou balanço + scroll (celular)
     ev.on(window, "pointermove", function (e) {
@@ -157,14 +167,20 @@
     ev.on(window, "pointerleave", function () { target.x = 0; target.y = 0; });
 
     var tick = function (time) {
-      if (!glc || !heroLive || document.hidden) return;
+      if (!glc || document.hidden) return;
+      var st = glc.state, e = ease(H.p);
       var tx = target.x, ty = target.y;
-      if (!finePointer) { tx = Math.sin(time * 0.35) * 0.7 + (prog.p - 0.5) * 0.8; ty = Math.cos(time * 0.27) * 0.4; }
+      if (!finePointer) { tx = Math.sin(time * 0.35) * 0.7 + (H.p - 0.5) * 0.8; ty = Math.cos(time * 0.27) * 0.4; }
       camNow.x += (tx - camNow.x) * 0.05;
       camNow.y += (ty - camNow.y) * 0.05;
       glc.setCam(camNow.x * 0.014, camNow.y * 0.009);
-      glc.setProgress(prog.p);
+      glc.setProgress(H.p);
       glc.setVelocity(vel);
+      st.dolly = e * 0.95 + sec.dolly;
+      st.zoom = 1 + sec.zoom;
+      st.camY = st.cy0 + (st.cy1 - st.cy0) * e + sec.camY * (st.vis[1] < 0.5 ? 0.2 : 1);   // tela larga: fica na altura do horizonte
+      st.titleFade = 1 - sm(0.3, 0.62, H.p);
+      st.walk = H.p * 0.16 + sec.walk;
       glc.frame(time);
     };
 
@@ -178,7 +194,7 @@
       c.set("titleA", 0);
       c.setProgress(0);
       c.renderOnce();
-      hero.classList.add("is-gl");
+      document.body.classList.add("is-gl");
       gsap.ticker.add(tick);
       gsap.to(c.state, { titleA: 1, duration: 2.4, delay: 0.7, ease: "power2.out" });
       ev.on(window, "resize", function () { c.resize(); });
@@ -187,9 +203,20 @@
     cleanups.push(function () {
       alive = false;
       gsap.ticker.remove(tick);
-      hero.classList.remove("is-gl");
-      veil.remove();
+      document.body.classList.remove("is-gl");
+      bgDim.style.opacity = "";
     });
+
+    // ligações seção → câmera (criadas depois dos pins, no fim deste contexto)
+    var wireSections = function () {
+      ["sobre", "projetos", "faco", "contato"].forEach(function (id) {
+        ScrollTrigger.create({
+          trigger: "#" + id, start: "top 60%", end: "bottom 60%",
+          onToggle: function (s) { if (s.isActive) goTo(id); }
+        });
+      });
+      ScrollTrigger.create({ trigger: "#sobre", start: "top 60%", onLeaveBack: function () { goTo("abertura"); } });
+    };
 
     /* ==========================================================
        2. SOBRE — palavra por palavra
@@ -436,6 +463,8 @@
         onToggle: function (s) { link.classList.toggle("is-active", s.isActive); }
       });
     });
+
+    wireSections();
 
     // recalcula medidas depois que fonte e imagens terminarem de carregar
     var refresh = function () { ScrollTrigger.refresh(); };

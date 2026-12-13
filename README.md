@@ -17,15 +17,16 @@ Para testar localmente: `python3 -m http.server` e abra `http://localhost:8000`.
 | Textos | `index.html` |
 | Cores | variáveis `:root` no topo de `css/style.css` |
 
-## Cidade real em 3D (abertura)
-A abertura é uma **foto real com mapa de profundidade**, desenhada em WebGL por `js/cidade3d.js` (sem bibliotecas). Em `assets/cidade/`:
+## Cidade real em 3D (fundo do site inteiro)
+O fundo fixo do site é uma **foto real com mapa de profundidade**, desenhada em WebGL por `js/cidade3d.js` (sem bibliotecas). Em `assets/cidade/`:
 
 | Arquivo | O que é |
 |---|---|
 | `plano.jpg` | a foto (1530×2720; também é o plano B, se o WebGL não existir ou com movimento reduzido) |
 | `profundidade.png` | mapa de profundidade (claro = perto, escuro = longe) |
+| `personagens.png` | as pessoas, em PNG transparente, que andam sobre a rua (com reflexo no asfalto) |
 
-A câmera avança pela rua com paralaxe real por profundidade. As pessoas e os táxis têm profundidade própria, então se separam do fundo na paralaxe. O mouse (ou o balanço no celular) mexe a câmera. A chuva, as luzes de neon, a neblina e os reflexos do asfalto molhado são calculados em tempo real, e o scroll acelera a chuva. O título "CLEITON" fica *entre* os prédios: some atrás de quem está mais perto.
+A câmera avança pela rua com paralaxe real por profundidade. Cada seção leva a câmera mais fundo na cidade (veja `STATES` em `js/main.js`) até o fundo "virar a rua"; um véu escuro por cima mantém o texto legível. O mouse (ou o balanço no celular) mexe a câmera. A chuva, as luzes de neon, a neblina e os reflexos do asfalto molhado são calculados em tempo real, e o scroll acelera a chuva. O título "CLEITON" fica *entre* os prédios: some atrás de quem está mais perto.
 
 **Trocar a cidade:** gere os 2 arquivos para a nova foto (o modelo de profundidade usado foi o Depth Anything V2 Small) e ajuste, no topo de `js/cidade3d.js`, `IMG_ASPECT`) e `VP` (ponto de fuga).
 **Direitos da foto:** confirme que você pode usar a imagem publicamente.
