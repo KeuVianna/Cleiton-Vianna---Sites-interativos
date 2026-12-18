@@ -9,6 +9,7 @@ import { makeAtlasTextures, tileUV, tileAverage, blockIcon, waterfallTexture } f
 import { World, B, DEF, SX, SY, SZ, CHUNK, PLACES, PEDESTALS, buildChunk } from './world.js';
 import { initUI, toast } from './ui.js';
 import { createAudio } from './audio.js';
+import { createAssembly } from './assemble.js';
 import { words, cascade, scramble } from './shared/motion.js';
 
 const $ = (s) => document.querySelector(s);
@@ -437,6 +438,21 @@ function setTool(t) {
   document.querySelectorAll('[data-tool]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.tool === t)));
 }
 selectSlot(0);
+// ---------- abertura: a ilha se monta com blocos voando de fora da tela ----------
+let assembly = null;
+const extras = [waterfall, beam, petalMesh, ...floaters];
+if (!reduceMotion && scrollY < innerHeight * 0.4 && !location.hash.replace('#inicio', '')) {
+  assembly = createAssembly({ world, map, materials: [matOpaque, matTrans, matPlant], parent: worldGroup, lowEnd });
+  chunks.forEach((c) => { c.opaque.castShadow = false; });
+  document.documentElement.classList.add('assembling'); // o texto da abertura espera a ilha começar a se formar
+  extras.forEach((m) => { m.userData.wasVisible = m.visible; m.visible = false; });
+}
+function assemblyDone() {
+  chunks.forEach((c) => { c.opaque.castShadow = true; });
+  extras.forEach((m) => { m.visible = m.userData.wasVisible; });
+}
+const camLocal = new THREE.Vector3();
+
 setTool('break');
 document.querySelectorAll('[data-tool]').forEach((el) => el.addEventListener('click', () => setTool(el.dataset.tool)));
 
@@ -446,6 +462,7 @@ let lastT = 0;
 
 function enterExplore() {
   if (exploring) return;
+  if (assembly && !assembly.done) { assembly.finish(); assemblyDone(); }
   exploring = true;
   document.body.classList.add('exploring');
   document.documentElement.style.overflow = 'hidden';
@@ -642,6 +659,7 @@ function frame() {
     curShift.lerp(wantShift.set(0, 0), 1 - Math.exp(-dt * 4));
   }
   applyShift(curShift);
+  if (assembly && !assembly.done && assembly.update(now, camLocal.copy(camera.position).sub(OFF))) assemblyDone();
   sky.position.copy(camera.position);
   stars.position.copy(camera.position);
   sun.target.position.set(0, 0, 0);
@@ -718,7 +736,8 @@ camera.lookAt(curTgt);
 renderer.setAnimationLoop(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
-  scramble('.hero .eyebrow.pixel', { delay: 300, duration: 1000 });
+  assembly?.start(performance.now() + 150);
+  scramble('.hero .eyebrow.pixel', { delay: assembly ? 1500 : 300, duration: 1000 });
   setTimeout(() => $('#loader')?.remove(), 900);
 }));
 addEventListener('load', measure);

@@ -409,7 +409,7 @@ const AO = [0.42, 0.62, 0.8, 1];
 const FACE_SHADE = [0.86, 0.86, 1, 0.62, 0.93, 0.93];
 
 class Buf {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.s = []; this.i = []; this.v = 0; }
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.s = []; this.k = []; this.i = []; this.v = 0; }
   geometry(sway = false) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
@@ -417,6 +417,8 @@ class Buf {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     if (sway) g.setAttribute('sway', new THREE.Float32BufferAttribute(this.s, 1));
+    // coordenada do bloco de cada vértice (usada na animação de montagem da ilha)
+    g.setAttribute('blk', new THREE.Float32BufferAttribute(this.k, 3));
     g.setIndex(this.i);
     g.computeBoundingSphere();
     return g;
@@ -466,6 +468,7 @@ export function buildChunk(world, cx, cz) {
         let py = y + c[1];
         if (waterTop && c[1] === 1) py -= 0.12;
         buf.p.push(x + c[0], py, z + c[2]);
+        buf.k.push(x, y, z);
         buf.n.push(F.n[0], F.n[1], F.n[2]);
         buf.u.push(uvs[k][0], uvs[k][1]);
         const b = AO[ao[k]] * FACE_SHADE[f];
@@ -490,6 +493,7 @@ function addPlant(buf, x, y, z, tile, h, world) {
     const uvs = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
     pts.forEach((p, k) => {
       buf.p.push(x + p[0], y + p[1], z + p[2]);
+      buf.k.push(x, y, z);
       buf.n.push(0, 1, 0);
       buf.u.push(uvs[k][0], uvs[k][1]);
       const b = (p[1] ? 1 : 0.7) * shade;
