@@ -1,4 +1,4 @@
-# Cleiton Viana — portfólio 3D em blocos
+# Cleiton Vianna — portfólio 3D em blocos
 
 Uma ilha flutuante feita de blocos, em 3D (Three.js). A câmera voa pela ilha conforme o scroll, e o dia vira noite até a seção de contato. Clicar num bloco quebra o bloco; no **modo Explorar** dá para girar a ilha e construir.
 

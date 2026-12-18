@@ -1,5 +1,5 @@
 {
-  "name": "cleiton-viana-ilha-voxel",
+  "name": "cleiton-vianna-ilha-voxel",
   "private": true,
   "description": "Portfólio 3D em blocos (Three.js). O site publicado não precisa de build: js/app.js já vem pronto.",
   "scripts": {
