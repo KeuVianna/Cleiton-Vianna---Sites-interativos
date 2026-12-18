@@ -5,6 +5,8 @@ Uma ilha flutuante feita de blocos, em 3D (Three.js). A câmera voa pela ilha co
 Tudo é gerado em código: o terreno, as construções, as texturas em pixel art, o céu, as nuvens, a cachoeira, as pétalas e os sons. Não há imagens nem vídeos.
 
 ## Publicar no GitHub Pages
+Site no ar: https://keuvianna.github.io/Cleiton-Vianna---Sites-interativos/
+
 1. No repositório: **Settings → Pages**.
 2. Em *Build and deployment*, escolha **Deploy from a branch**, a branch que você usar e a pasta `/ (root)`.
 3. Abra o endereço que o GitHub mostrar.
