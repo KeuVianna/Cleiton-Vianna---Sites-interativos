@@ -67,6 +67,7 @@ export function words(sel, { delay = 0 } = {}) {
             if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
             const s = document.createElement('span');
             s.className = 'mo-w'; s.textContent = w; s.style.setProperty('--i', i++);
+            s.style.color = 'inherit'; // não herda estilos de "span" do título (ex.: a palavra em destaque)
             frag.appendChild(s);
           });
           n.replaceWith(frag);
@@ -119,8 +120,8 @@ export function scramble(sel, { duration = 700, delay = 0 } = {}) {
     const box = document.createElement('span');
     box.textContent = final;
     node.replaceWith(box);
-    box.style.display = 'inline-block';
-    box.style.whiteSpace = 'pre';
+    // all:unset para não pegar o estilo de selo de ".eyebrow span"
+    box.style.cssText = 'all:unset;display:inline-block;white-space:pre';
     box.style.minWidth = box.getBoundingClientRect().width + 'px';
     el.setAttribute('aria-label', el.textContent.trim());
     const run = () => {
