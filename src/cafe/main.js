@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { createStage, dragSpin } from '../shared/stage.js';
 import { cursor, magnetic, liveTitle, tilt, scrollVelocity, photos, dragScroll, flyTo } from '../shared/fx.js';
+import { words, cascade, countUp } from '../shared/motion.js';
 
 const $ = (s) => document.querySelector(s);
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,6 +12,14 @@ liveTitle($('#t1'));
 tilt('.shot, .card', 5);
 photos();
 dragScroll($('#gallery'));
+
+// movimento de entrada (ver src/shared/motion.js): cafeteria é calorosa, então pode ter ritmo e um pouco de brincadeira
+words('#t2, #t3, #t4, #t5, #t6', { delay: 120 });
+countUp('.facts b');
+cascade('.hero .ctas', { step: 90, delay: 320, y: 24 });
+cascade('.hero .facts', { step: 90, delay: 420 });
+cascade('.opts', { step: 70, delay: 150 });
+cascade('#gallery', { step: 110, y: 0, x: 140 });
 
 // item voa até a sacola
 addEventListener('cart-add', (e) => {

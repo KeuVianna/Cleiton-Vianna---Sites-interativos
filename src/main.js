@@ -9,6 +9,8 @@ import { makeAtlasTextures, tileUV, tileAverage, blockIcon, waterfallTexture } f
 import { World, B, DEF, SX, SY, SZ, CHUNK, PLACES, PEDESTALS, buildChunk } from './world.js';
 import { initUI, toast } from './ui.js';
 import { createAudio } from './audio.js';
+import { createAssembly } from './assemble.js';
+import { words, cascade, scramble } from './shared/motion.js';
 
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,6 +18,14 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const lowEnd = coarse || Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 8) <= 4;
 
 initUI();
+
+// movimento de entrada dos painéis (ver src/shared/motion.js)
+words('.panel h2');
+scramble('.panel .eyebrow.pixel', { delay: 150, duration: 900 });
+cascade('.chips', { step: 50, delay: 250, y: 16 });
+cascade('.cards', { step: 80, delay: 200 });
+cascade('.services', { step: 70, delay: 200 });
+cascade('.mag-grid', { step: 60, delay: 250 });
 
 // ---------- ícones dos blocos no HTML ----------
 const iconCache = {};
@@ -428,6 +438,21 @@ function setTool(t) {
   document.querySelectorAll('[data-tool]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.tool === t)));
 }
 selectSlot(0);
+// ---------- abertura: a ilha se monta com blocos voando de fora da tela ----------
+let assembly = null;
+const extras = [waterfall, beam, petalMesh, ...floaters];
+if (!reduceMotion && scrollY < innerHeight * 0.4 && !location.hash.replace('#inicio', '')) {
+  assembly = createAssembly({ world, map, materials: [matOpaque, matTrans, matPlant], parent: worldGroup, lowEnd });
+  chunks.forEach((c) => { c.opaque.castShadow = false; });
+  document.documentElement.classList.add('assembling'); // o texto da abertura espera a ilha começar a se formar
+  extras.forEach((m) => { m.userData.wasVisible = m.visible; m.visible = false; });
+}
+function assemblyDone() {
+  chunks.forEach((c) => { c.opaque.castShadow = true; });
+  extras.forEach((m) => { m.visible = m.userData.wasVisible; });
+}
+const camLocal = new THREE.Vector3();
+
 setTool('break');
 document.querySelectorAll('[data-tool]').forEach((el) => el.addEventListener('click', () => setTool(el.dataset.tool)));
 
@@ -437,6 +462,7 @@ let lastT = 0;
 
 function enterExplore() {
   if (exploring) return;
+  if (assembly && !assembly.done) { assembly.finish(); assemblyDone(); }
   exploring = true;
   document.body.classList.add('exploring');
   document.documentElement.style.overflow = 'hidden';
@@ -633,6 +659,7 @@ function frame() {
     curShift.lerp(wantShift.set(0, 0), 1 - Math.exp(-dt * 4));
   }
   applyShift(curShift);
+  if (assembly && !assembly.done && assembly.update(now, camLocal.copy(camera.position).sub(OFF))) assemblyDone();
   sky.position.copy(camera.position);
   stars.position.copy(camera.position);
   sun.target.position.set(0, 0, 0);
@@ -709,6 +736,8 @@ camera.lookAt(curTgt);
 renderer.setAnimationLoop(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
+  assembly?.start(performance.now() + 150);
+  scramble('.hero .eyebrow.pixel', { delay: assembly ? 1500 : 300, duration: 1000 });
   setTimeout(() => $('#loader')?.remove(), 900);
 }));
 addEventListener('load', measure);

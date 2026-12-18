@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lume Odontologia — Sorria com luz própria</title>
 <meta name="claude:search" content="Site fictício de uma clínica odontológica, feito como projeto de portfólio. Simulador de clareamento com escala de cores dos dentes, mapa do sorriso clicável com os 32 dentes e seus tratamentos, animação de alinhadores invisíveis que endireitam os dentes conforme a rolagem e agendamento com calendário e horários. Visual claro, verde-petróleo e menta, limpo e moderno.">
-<meta name="description" content="Lume Odontologia: clínica odontológica fictícia. Projeto de demonstração de Cleiton Viana.">
+<meta name="description" content="Lume Odontologia: clínica odontológica fictícia. Projeto de demonstração de Cleiton Vianna.">
 <meta name="theme-color" content="#F5FAF9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,7 +87,7 @@ svg{display:block}
 .shade-row b{font-family:var(--display);font-size:28px}
 .shade-row span{font-size:14px;color:var(--muted)}
 .chips{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:12px}
-.chips button{height:40px;border-radius:10px 10px 16px 16px;border:2px solid transparent;font-size:11px;font-weight:700;color:rgba(11,42,46,.55);transition:.2s;padding:0}
+.chips button{height:40px;border-radius:10px 10px 16px 16px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(11,42,46,.1),0 2px 6px -3px rgba(11,42,46,.25);font-size:11px;font-weight:700;color:rgba(11,42,46,.55);transition:.2s;padding:0}
 .chips button[aria-pressed=true]{border-color:var(--teal);transform:translateY(-3px)}
 input[type=range]{width:100%;appearance:none;height:8px;border-radius:4px;background:linear-gradient(90deg,#D8B98A,#FFFDF8);outline:none;box-shadow:inset 0 0 0 1px var(--line)}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;border-radius:50%;background:var(--teal);border:4px solid #fff;box-shadow:0 4px 12px rgba(11,42,46,.3);cursor:grab}
@@ -176,7 +176,7 @@ section{padding:110px 0}
 
 /* alinhadores */
 .align{height:300vh;padding:0;background:var(--ink);color:#fff;position:relative}
-.align .stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;overflow:hidden}
+.align .stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;overflow:hidden;padding-top:78px;box-sizing:border-box}
 .align .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center}
 .align .eyebrow{background:rgba(211,241,232,.12);color:var(--mint)}
 .align h2{font-size:clamp(34px,4.4vw,56px)}
@@ -246,6 +246,11 @@ footer a{color:var(--teal);font-weight:600}
 [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 [data-reveal].in{opacity:1;transform:none}
 
+/* acabamento */
+::selection{background:var(--teal);color:#fff}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+a,button,input,select{-webkit-tap-highlight-color:transparent}
 @media (max-width:960px){
   .nav nav{display:none}
   .nav .wrap{justify-content:space-between}
@@ -465,7 +470,7 @@ footer a{color:var(--teal);font-weight:600}
 <footer>
   <div class="wrap">
     <span class="logo">Lume Odontologia</span>
-    <span>Projeto fictício de demonstração, criado por <a href="../../index.html">Cleiton Viana</a>. Clínica, nomes e endereço são inventados.</span>
+    <span>Projeto fictício de demonstração, criado por <a href="../../index.html">Cleiton Vianna</a>. Clínica, nomes e endereço são inventados.</span>
   </div>
 </footer>
 
