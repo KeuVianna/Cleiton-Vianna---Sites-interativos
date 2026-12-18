@@ -535,6 +535,15 @@ addEventListener('scroll', () => document.body.classList.toggle('scrolled', scro
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
 document.querySelectorAll('[data-reveal]').forEach((n) => io.observe(n));
 
+// redesenhar uma lista troca os botões; devolve o foco ao botão equivalente para quem usa teclado
+function refocus(fn) {
+  const a = document.activeElement, box = a && a.closest && a.closest('[id]');
+  let sel = null;
+  if (a && box && a.dataset) for (const k of ['i', 'k', 'a', 'm', 'n', 't']) if (a.dataset[k] !== undefined) { sel = `#${box.id} [data-${k}="${a.dataset[k]}"]`; break; }
+  fn();
+  if (sel) { const n = document.querySelector(sel); if (n && n !== a) n.focus({ preventScroll: true }); }
+}
+
 /* ---------- números do topo contam ao aparecer ---------- */
 const fmtN = (v, f) => f === 'dec' ? v.toFixed(1).replace('.', ',') : Math.round(v).toLocaleString('pt-BR');
 const cio = new IntersectionObserver((es) => es.forEach((e) => {
@@ -599,7 +608,8 @@ function weekPlan() {
   pos.forEach((p, i) => { out[p] = D[list[i]]; });
   return out;
 }
-function paintPlan() {
+function paintPlan() { refocus(paintPlanNow); }
+function paintPlanNow() {
   document.querySelectorAll('.goal').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === st.goal)));
   document.querySelectorAll('#freq button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.n === st.days)));
   const plan = weekPlan();
@@ -672,7 +682,8 @@ function countTo(b, v) {
   const step = (now) => { const k = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - k, 3); b.textContent = brl(from + (v - from) * e); if (k < 1) anims.set(b, requestAnimationFrame(step)); };
   anims.set(b, requestAnimationFrame(step));
 }
-function paintPrice() {
+function paintPrice() { refocus(paintPriceNow); }
+function paintPriceNow() {
   const lv = level(), [name, base, note] = LEVEL[lv];
   $('#lvlName').textContent = name;
   $('#lvlNote').textContent = `${note}. Escolhido porque você quer treinar ${st.days} dias por semana.`;
@@ -714,7 +725,8 @@ const seed = (a) => { const s = Math.sin(a * 12.9898) * 43758.5453; return s - M
 const taken = (d, i, cap) => Math.min(cap, Math.round(cap * (0.35 + seed(d * 31 + i * 7 + 3) * 0.75)));
 $('#tabs').innerHTML = WEEK.slice(0, 6).map((w, i) => `<button type="button" class="tab" role="tab" data-i="${i}"><small>${w.slice(0, 3)}</small><b>${GRID[i].length} aulas</b></button>`).join('');
 $('#filters').innerHTML = `<button type="button" class="chip" data-m="">Todas</button>` + Object.entries(MODS).map(([id, [n, c]]) => `<button type="button" class="chip" data-m="${id}"><i style="background:${c}"></i>${n}</button>`).join('');
-function paintGrid() {
+function paintGrid() { refocus(paintGridNow); }
+function paintGridNow() {
   document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.i === g.day)));
   document.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m ? g.mods.has(b.dataset.m) : g.mods.size === 0)));
   const list = GRID[g.day].map((c, i) => [...c, i]).filter(([, m]) => !g.mods.size || g.mods.has(m));
@@ -745,15 +757,22 @@ $('#days').onclick = (e) => { const b = e.target.closest('.day'); if (b) { book.
 function slotsFor(d, m) {
   const grid = GRID[(d.getDay() + 6) % 7];
   if (m === 'musc') { const end = d.getDay() === 6 ? 14 : 22, out = []; for (let h = d.getDay() === 6 ? 7 : 6; h <= end; h++) out.push(`${String(h).padStart(2, '0')}:00`); return out; }
-  return grid.filter((c) => c[1] === m).map((c) => c[0]);
+  const di = (d.getDay() + 6) % 7;
+  return grid.map((c, i) => [c, i]).filter(([c, i]) => c[1] === m && taken(di, i, MODS[m][2]) + (reserved.has(`${di}-${i}`) ? 1 : 0) < MODS[m][2]).map(([c]) => c[0]);
 }
-$('#times').onclick = (e) => { const b = e.target.closest('.time'); if (b) { book.h = b.textContent; paintBook(); } };
+$('#times').onclick = (e) => {
+  const b = e.target.closest('.time'); if (!b) return;
+  book.h = b.dataset.t;
+  $('#times').querySelectorAll('.time').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  $('#sH').textContent = book.h;
+};
 function mName(m) { return MOPTS.find((x) => x[0] === m)[1]; }
-function paintBook() {
+function paintBook() { refocus(paintBookNow); }
+function paintBookNow() {
   $('#mOpts').querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === book.m)));
   $('#days').querySelectorAll('.day').forEach((b) => b.setAttribute('aria-pressed', String(dayList[+b.dataset.i] === book.d)));
   const slots = slotsFor(book.d, book.m);
-  $('#times').innerHTML = slots.length ? slots.map((t) => `<button type="button" class="time" aria-pressed="${t === book.h}">${t}</button>`).join('') : `<p class="notimes">Não tem ${mName(book.m).toLowerCase()} neste dia. Escolha outro dia.</p>`;
+  $('#times').innerHTML = slots.length ? slots.map((t) => `<button type="button" class="time" data-t="${t}" aria-pressed="${t === book.h}">${t}</button>`).join('') : `<p class="notimes">Não tem ${mName(book.m).toLowerCase()} neste dia. Escolha outro dia.</p>`;
   $('#sM').textContent = mName(book.m);
   $('#sD').textContent = `${WD[book.d.getDay()]}, ${book.d.getDate()} de ${MON[book.d.getMonth()]}`;
   $('#sH').textContent = book.h || 'Escolha um horário';
@@ -762,6 +781,7 @@ paintBook();
 $('#bookForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const done = $('#done');
+  if (book.h && !slotsFor(book.d, book.m).includes(book.h)) { book.h = null; paintBook(); done.textContent = 'Essa turma acabou de lotar. Escolha outro horário.'; done.classList.add('on'); return; }
   if (!book.h) { done.textContent = 'Escolha um horário ao lado para continuar.'; done.classList.add('on'); return; }
   const nome = new FormData(e.target).get('nome').trim().split(' ')[0];
   done.textContent = `Fechado, ${nome}! ${mName(book.m)} em ${$('#sD').textContent}, às ${book.h}. Traga roupa de treino e uma garrafinha. (Agendamento de demonstração.)`;

@@ -231,7 +231,7 @@ if (stage) {
     const swing = { a: 0, v: 0, b: 0, bv: 0 };
     const spin = dragSpin(el, {
       axisX: false,
-      onTap() { puff(); swing.v += 1.6 * (Math.random() < 0.5 ? -1 : 1); swing.bv += 1.2; }
+      onTap() { puff(); if (!reduce) { swing.v += 1.6 * (Math.random() < 0.5 ? -1 : 1); swing.bv += 1.2; } }
     });
     let lastY = scrollY;
     stage.addView(el, {
@@ -399,8 +399,9 @@ if (stage) {
     function hit(e) {
       if (!view.rect) return null;
       ray.setFromCamera(ndc(e, view), camera);
-      const h = ray.intersectObjects(muscles, false)[0];
-      return h ? h.object : null;
+      // o corpo entra no teste para que músculos escondidos atrás dele não respondam
+      const h = ray.intersectObjects([...muscles, ...parts], false)[0];
+      return h && h.object.userData.id ? h.object : null;
     }
     el.addEventListener('pointermove', (e) => {
       if (spin.dragging && spin.moved > 6) { tag.classList.remove('on'); return; }
