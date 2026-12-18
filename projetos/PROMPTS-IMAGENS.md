@@ -1,6 +1,6 @@
 # Prompts para gerar as fotos no Gemini
 
-Os dois sites já têm os espaços das fotos prontos. Enquanto uma foto não existe, aparece um cartão colorido com o nome no lugar dela. Basta gerar a imagem, salvar com o **nome exato** da tabela e colocar na pasta indicada. Ela aparece sozinha, sem mexer no código.
+Os três sites já têm os espaços das fotos prontos. Enquanto uma foto não existe, aparece um cartão colorido com o nome no lugar dela. Basta gerar a imagem, salvar com o **nome exato** da tabela e colocar na pasta indicada. Ela aparece sozinha, sem mexer no código.
 
 Dicas:
 
@@ -72,6 +72,27 @@ Pasta: `projetos/odonto/img/`
 | `kids.jpg` | 5:4 horizontal | Sala kids | Horizontal 5:4 photo of a children's waiting corner in a dental clinic: a small table with crayons, soft toys, a low bookshelf, rounded furniture in mint and coral, a playful wall illustration of clouds, bright daylight. |
 | `alinhador.jpg` | 4:5 vertical | Alinhadores | Vertical 4:5 macro product photo of a clear dental aligner tray resting on a light mint surface next to its small white case, soft reflections, minimal studio lighting. |
 | `esterilizacao.jpg` | 5:4 horizontal | Esterilização | Horizontal 5:4 photo of a tidy sterilization room in a dental clinic: a stainless steel autoclave without logos, sealed instrument pouches organized in drawers, white cabinets, bright clean light. |
+
+---
+
+## Pulso Academia
+
+Pasta: `projetos/academia/img/`
+
+**Bloco de estilo (cole no fim de cada prompt da academia):**
+
+> Moody editorial fitness photography, dark graphite and black interior with neon lime green accent lights, dramatic side light, high contrast, slight haze in the air, premium modern gym, realistic, no text, no logos, no brand names, no watermarks, no people's faces.
+
+### Galeria "O espaço" (formato 3:4, vertical)
+
+| Arquivo | O que é | Prompt |
+|---|---|---|
+| `peso-livre.jpg` | Peso livre | Vertical 3:4 photo of a free-weights area in a modern gym: rows of black hexagonal dumbbells on a rack, adjustable benches, rubber floor, a wall mirror, lime green LED strip along the ceiling. |
+| `maquinas.jpg` | Máquinas | Vertical 3:4 photo of a strength training floor with rows of matte black weight machines, symmetrical composition, polished concrete floor, lime green accent lights, nobody training. |
+| `spinning.jpg` | Sala bike | Vertical 3:4 photo of an indoor cycling studio with rows of black spinning bikes facing a small stage, dim room with lime and orange stage lights, light haze. |
+| `funcional.jpg` | Funcional | Vertical 3:4 photo of an outdoor functional training area with artificial grass, kettlebells, battle ropes and plyo boxes, evening light, dark walls with lime details. |
+| `tatame.jpg` | Tatame | Vertical 3:4 photo of a martial arts room with black tatami mats and heavy punching bags hanging from the ceiling, boxing gloves on a bench, warm spotlight. |
+| `vestiario.jpg` | Vestiário | Vertical 3:4 photo of a clean modern gym locker room with dark wood lockers, a bench, rolled white towels and soft lighting, spotless and calm. |
 
 ---
 

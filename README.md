@@ -24,7 +24,7 @@ O código 3D fica em `src/` e é juntado em `js/app.js` com o esbuild:
 
 ```
 npm install
-npm run build     # gera js/app.js e os app.js dos dois projetos
+npm run build     # gera js/app.js e os app.js dos três projetos
 npm run watch     # gera de novo a cada alteração
 ```
 
@@ -44,9 +44,10 @@ npm run watch     # gera de novo a cada alteração
 |---|---|
 | `projetos/cafeteria/` | **Torra & Tempo**: xícara 3D com latte art que dá para desenhar com o mouse (ou o dedo, com o botão Desenhar), vapor que reage ao movimento, grãos que fogem do cursor e pulam ao toque; copo 3D que enche conforme a bebida montada; grão 3D que escurece com a torra e "estala" no 1º e 2º crack; cardápio com prévia de foto e item voando até a sacola; galeria arrastável; mapa de mesas na reserva. |
 | `projetos/odonto/` | **Lume Odontologia**: arcadas 3D que clareiam com o controle de cor; mapa 3D com os 32 dentes (toque, passe o mouse ou use as setas); alinhadores 3D que endireitam os dentes conforme a rolagem; cartões de tratamento que abrem as etapas; perguntas com animação; confete ao agendar; galeria arrastável. |
-| `projetos/PROMPTS-IMAGENS.md` | Os prompts para gerar as fotos no Gemini, com o nome de cada arquivo e o formato. Salve as fotos em `projetos/cafeteria/img/` e `projetos/odonto/img/`; até lá aparece um cartão no lugar. |
+| `projetos/academia/` | **Pulso Academia**: kettlebell 3D de ferro fundido que gira ao arrastar, balança com a rolagem e solta magnésio ao toque; boneco 3D que acende os músculos de cada dia do treino (o treino muda com o objetivo e os dias por semana, e o boneco vira de costas ou dá a volta quando precisa); planos com preço calculado na hora; grade de aulas com vagas e reserva; batimentos no topo que aceleram com a rolagem; aula experimental com horários tirados da grade; confete ao agendar. |
+| `projetos/PROMPTS-IMAGENS.md` | Os prompts para gerar as fotos no Gemini, com o nome de cada arquivo e o formato. Salve as fotos em `projetos/cafeteria/img/`, `projetos/odonto/img/` e `projetos/academia/img/`; até lá aparece um cartão no lugar. |
 
-Código dos projetos: `src/cafe/main.js` e `src/odonto/main.js`, que usam `src/shared/stage.js` (um único canvas WebGL desenha várias cenas, cada uma dentro do seu bloco da página) e `src/shared/fx.js` (cursor, botões magnéticos, título com letras vivas, inclinação com brilho, galeria arrastável). Textos, preços e a lógica dos formulários ficam no próprio `index.html` de cada projeto e não precisam de build. Sem WebGL, as páginas mostram as ilustrações em SVG.
+Código dos projetos: `src/cafe/main.js`, `src/odonto/main.js` e `src/academia/main.js`, que usam `src/shared/stage.js` (um único canvas WebGL desenha várias cenas, cada uma dentro do seu bloco da página) e `src/shared/fx.js` (cursor, botões magnéticos, título com letras vivas, inclinação com brilho, galeria arrastável). Textos, preços e a lógica dos formulários ficam no próprio `index.html` de cada projeto e não precisam de build. Sem WebGL, as páginas mostram as ilustrações em SVG.
 
 ## Detalhes
 - Modo explorar: arrastar gira, roda/pinça dá zoom, clique usa a ferramenta (quebrar ou colocar), botão direito faz o contrário, teclas 1–9 escolhem o bloco, Esc sai. "Restaurar ilha" desfaz tudo.
