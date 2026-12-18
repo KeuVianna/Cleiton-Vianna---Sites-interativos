@@ -55,7 +55,7 @@ svg{display:block}
 .hero .wrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500;color:var(--ink-2);margin-bottom:24px}
 .badge b{background:var(--lime);color:var(--bg);font-size:12px;padding:3px 9px;border-radius:999px}
-.hero h1{font-size:clamp(44px,6.2vw,86px);text-transform:uppercase;letter-spacing:-.04em}
+.hero h1{font-size:clamp(44px,6.2vw,86px);text-transform:uppercase;letter-spacing:-.04em;line-height:1.08}
 .hero h1 span{color:var(--lime);display:inline-block}
 .hero .lead{margin-top:24px;font-size:18px;color:var(--ink-2);max-width:480px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
@@ -85,7 +85,7 @@ svg{display:block}
 
 section{padding:110px 0}
 .head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:50px}
-.head h2{font-size:clamp(32px,4.2vw,54px);max-width:680px;text-transform:uppercase;letter-spacing:-.035em}
+.head h2{font-size:clamp(32px,4.2vw,54px);max-width:680px;text-transform:uppercase;letter-spacing:-.035em;line-height:1.1}
 .head h2 span{color:var(--lime)}
 .head p{max-width:420px;color:var(--ink-2);font-size:17px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--lime);letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
@@ -288,6 +288,10 @@ footer a{color:var(--lime);font-weight:600}
 [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 [data-reveal].in{opacity:1;transform:none}
 
+/* acabamento */
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+a,button,input,select{-webkit-tap-highlight-color:transparent}
 @media (max-width:1080px){
   .bodycard{grid-template-columns:1fr;min-height:0}
   .bodybox{aspect-ratio:1/1.05;max-height:70vh}
@@ -314,7 +318,7 @@ footer a{color:var(--lime);font-weight:600}
   .panel,.summary{padding:22px}
   .days{grid-template-columns:repeat(3,1fr)}
   .times{grid-template-columns:repeat(4,1fr)}
-  .stats{gap:22px}
+  .stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:16px}
   .stats b{font-size:24px}
   .ticker{font-size:18px}
   .wd span{display:none}

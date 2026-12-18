@@ -23,9 +23,12 @@ export function cursor(color = '#fff') {
   document.head.appendChild(st);
   document.documentElement.classList.add('has-cur');
   const lbl = document.createElement('span'); lbl.className = 'lbl'; ring.appendChild(lbl);
-  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
+  // só aparece no primeiro movimento, já no lugar do mouse (sem "voar" do meio da tela)
+  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, seen = false;
+  dot.style.opacity = ring.style.opacity = '0';
   addEventListener('pointermove', (e) => {
     x = e.clientX; y = e.clientY;
+    if (!seen) { seen = true; rx = x; ry = y; dot.style.opacity = ring.style.opacity = ''; }
     const t = e.target.closest ? e.target.closest('a,button,[data-cursor],input[type=range],select,input') : null;
     const kind = t && t.dataset.cursor;
     ring.classList.toggle('grab', !!kind);
@@ -33,7 +36,7 @@ export function cursor(color = '#fff') {
     lbl.textContent = kind || '';
   }, { passive: true });
   document.addEventListener('pointerleave', () => { dot.style.opacity = ring.style.opacity = '0'; });
-  document.addEventListener('pointerenter', () => { dot.style.opacity = ring.style.opacity = ''; });
+  document.addEventListener('pointerenter', () => { if (seen) dot.style.opacity = ring.style.opacity = ''; });
   (function tick() {
     rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
     dot.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
