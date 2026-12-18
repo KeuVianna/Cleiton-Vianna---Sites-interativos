@@ -9,6 +9,7 @@ import { makeAtlasTextures, tileUV, tileAverage, blockIcon, waterfallTexture } f
 import { World, B, DEF, SX, SY, SZ, CHUNK, PLACES, PEDESTALS, buildChunk } from './world.js';
 import { initUI, toast } from './ui.js';
 import { createAudio } from './audio.js';
+import { words, cascade, scramble } from './shared/motion.js';
 
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,6 +17,14 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const lowEnd = coarse || Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 8) <= 4;
 
 initUI();
+
+// movimento de entrada dos painéis (ver src/shared/motion.js)
+words('.panel h2');
+scramble('.panel .eyebrow.pixel', { delay: 150, duration: 900 });
+cascade('.chips', { step: 50, delay: 250, y: 16 });
+cascade('.cards', { step: 80, delay: 200 });
+cascade('.services', { step: 70, delay: 200 });
+cascade('.mag-grid', { step: 60, delay: 250 });
 
 // ---------- ícones dos blocos no HTML ----------
 const iconCache = {};
@@ -709,6 +718,7 @@ camera.lookAt(curTgt);
 renderer.setAnimationLoop(frame);
 requestAnimationFrame(() => requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
+  scramble('.hero .eyebrow.pixel', { delay: 300, duration: 1000 });
   setTimeout(() => $('#loader')?.remove(), 900);
 }));
 addEventListener('load', measure);

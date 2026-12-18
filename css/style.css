@@ -248,13 +248,19 @@ main { position: relative; z-index: 2; }
 }
 
 /* ---------- surgir ao rolar ---------- */
-.anim [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+.anim [data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
 .anim [data-reveal].is-in { opacity: 1; transform: none; }
-.anim .hero [data-reveal]:nth-child(2) { transition-delay: .08s; }
-.anim .hero [data-reveal]:nth-child(3) { transition-delay: .16s; }
-.anim .hero [data-reveal]:nth-child(4) { transition-delay: .24s; }
-.anim .hero [data-reveal]:nth-child(5) { transition-delay: .32s; }
-.anim:not(.ready) .hero [data-reveal] { opacity: 0 !important; transform: translateY(26px) !important; }
+.anim:not(.ready) .hero [data-reveal] { opacity: 0 !important; transform: translateY(22px) !important; }
+/* abertura: entra em cascata quando o carregamento some (animação, para rodar mesmo se o "pronto" vier no mesmo quadro) */
+.anim.ready .hero [data-reveal] { animation: heroIn .8s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(.35s + var(--h, 0) * 90ms); }
+.hero [data-reveal]:nth-child(2) { --h: 1; }
+.hero [data-reveal]:nth-child(3) { --h: 3; }
+.hero [data-reveal]:nth-child(4) { --h: 4; }
+.hero [data-reveal]:nth-child(5) { --h: 5; }
+@keyframes heroIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+/* nome: as letras chegam afastadas e desfocadas e se juntam (tracking collapse) */
+.anim.ready .hero .hero__title[data-reveal] { animation: heroIn .8s cubic-bezier(.16,1,.3,1) both, trackIn 1.9s cubic-bezier(.16,1,.3,1) both; animation-delay: .4s; }
+@keyframes trackIn { from { letter-spacing: .22em; filter: blur(18px); } to { letter-spacing: -0.045em; filter: none; } }
 
 /* ---------- modo explorar ---------- */
 main, .nav__links, .nav .chip { transition: opacity .5s ease; }

@@ -266,7 +266,11 @@ footer a{color:var(--caramel-2)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .demo-note{font-size:13px;color:var(--muted);margin-top:10px}
 
-[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+[data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.hero [data-reveal]:nth-child(2){transition-delay:.08s}
+.hero [data-reveal]:nth-child(3){transition-delay:.16s}
+.hero [data-reveal]:nth-child(4){transition-delay:.24s}
+.hero [data-reveal]:nth-child(5){transition-delay:.32s}
 [data-reveal].in{opacity:1;transform:none}
 
 @media (max-width:900px){
