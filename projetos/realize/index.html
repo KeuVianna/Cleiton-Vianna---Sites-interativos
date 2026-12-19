@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realize Construtora — Realizamos o seu sonho da casa própria</title>
+<meta name="description" content="Realize Construtora, Vitória da Conquista - BA. Obras residenciais e galpões desde 2018, presente em mais de 100 projetos. Faça sua simulação.">
+<meta name="claude:search" content="Site da Realize Construtora (Vitória da Conquista-BA), feito com as informações do Instagram @realizeconstrutora.vca. Abertura com o símbolo da marca subindo como dois prédios, vídeo aéreo da cidade, obra que sai do terreno e vira casa conforme a pessoa rola a página, ambientes que se mobíliam arrastando um controle (sala, quarto, suíte, área externa), lançamento no Parque Conveima I, obras residenciais e galpões com vídeo, linha do tempo da obra, essência da empresa e simulação em 4 passos que monta a mensagem. Visual azul petróleo escuro com areia e branco.">
+<meta name="theme-color" content="#0B1E26">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -10 100 120'%3E%3Crect x='-18' y='-10' width='100' height='120' rx='24' fill='%23D8D2C6'/%3E%3Cpath fill='%23112F3A' d='M43.3 0 41 .6 2.8 39.1.1 43.4 0 95.3 1.1 97.5 3.2 99 8.2 99.9 16.3 99.7 20 99 21.9 97 22.3 58 23.3 55.8 25.1 53.4 29.2 49.2 42.7 37.1 45.9 33.5 47.1 31.6 47.3 29.9 47.2 1.1 45.7 0ZM60 30.4 58.4 30.9 31.8 57.6 30 60.5 30.1 97.1 32 99.2 35.6 99.9 41.8 99.7 44.2 99 45.3 94.6 45.3 70.8 47.3 67.5 59 56.7 61.8 53.8 62.8 51.6 62.7 31 62 30.5Z'/%3E%3C/svg%3E">
+<style>
+:root{
+  --deep:#0B1E26; --petrol:#112F3A; --petrol-2:#173B48; --line:rgba(216,210,198,.14);
+  --sand:#D8D2C6; --sand-2:#EFEBE3; --ink:#F4F1EB; --ink-2:#B8C2C4; --steel:#8FA6B2; --sky:#79B4CF;
+  --r:22px; --ease:cubic-bezier(.16,1,.3,1);
+  --head:'Lexend',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--deep);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,video,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--sky);color:var(--deep)}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:var(--head);font-weight:300;letter-spacing:-.02em;line-height:1.08}
+h2{font-size:clamp(34px,5.4vw,64px)}
+h2 b,h1 b{font-weight:500}
+.eyebrow{font-family:var(--head);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--steel);display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+.lead{color:var(--ink-2);font-size:clamp(17px,1.6vw,19px);max-width:560px}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.01em;transition:transform .5s var(--ease),background .3s,color .3s,box-shadow .3s}
+.btn--solid{background:var(--sand);color:var(--petrol)}
+.btn--solid:hover{background:#fff;box-shadow:0 14px 40px -12px rgba(216,210,198,.55)}
+.btn--ghost{border:1px solid rgba(244,241,235,.32)}
+.btn--ghost:hover{background:rgba(244,241,235,.08)}
+.btn svg{width:18px;height:18px;transition:transform .5s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.logo-mark{width:auto;height:100%;overflow:visible}
+section{position:relative}
+
+/* ---------- abertura ---------- */
+#intro{position:fixed;inset:0;z-index:100;background:var(--petrol);display:grid;place-items:center;transition:clip-path 1s var(--ease) .1s;clip-path:inset(0 0 0 0)}
+#intro.out{clip-path:inset(0 0 100% 0)}
+#intro .box{display:flex;flex-direction:column;align-items:center;gap:22px}
+#intro svg{height:120px}
+#intro .p1,#intro .p2{fill:var(--sand);transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:rise 1s var(--ease) forwards}
+#intro .p2{animation-delay:.22s}
+@keyframes rise{to{transform:scaleY(1)}}
+#intro .word{font-family:var(--head);font-weight:300;font-size:30px;letter-spacing:.9em;margin-right:-.9em;color:var(--sand);opacity:0;animation:track 1.2s var(--ease) .55s forwards}
+#intro .word small{display:block;text-align:center;font-size:9px;letter-spacing:1.2em;margin-top:6px;color:var(--steel)}
+@keyframes track{to{opacity:1;letter-spacing:.12em;margin-right:-.12em}}
+
+/* ---------- topo ---------- */
+header{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,backdrop-filter .4s,transform .5s var(--ease)}
+header.solid{background:rgba(11,30,38,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header.hide{transform:translateY(-100%)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{display:flex;align-items:center;gap:12px;height:34px}
+.brand svg path{fill:var(--sand)}
+.brand span{font-family:var(--head);font-weight:300;font-size:22px;letter-spacing:.08em;line-height:1}
+.brand span small{display:block;font-size:7px;letter-spacing:.78em;color:var(--steel);margin-top:3px}
+.nav ul{display:flex;gap:30px;list-style:none;font-size:14px;color:var(--ink-2)}
+.nav ul a{position:relative;transition:color .3s}
+.nav ul a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--sand);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+.nav ul a:hover{color:var(--ink)}
+.nav ul a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav .btn{padding:11px 20px;font-size:14px}
+@media (max-width:900px){.nav ul{display:none}}
+
+/* ---------- capa ---------- */
+.hero{min-height:100svh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:60px;padding:120px 0 70px;overflow:hidden}
+.hero .grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 60% at 30% 50%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 30% 50%,#000 20%,transparent 75%);opacity:.55;pointer-events:none}
+.hero h1{font-size:clamp(44px,7vw,96px);margin-bottom:28px}
+.hero h1 em{font-style:normal;font-weight:500;color:var(--sand)}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.hero .loc{margin-top:46px;display:flex;align-items:center;gap:10px;color:var(--steel);font-size:14px}
+.hero .loc i{width:8px;height:8px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 0 var(--sky);animation:ping 2.4s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(121,180,207,0)}100%{box-shadow:0 0 0 0 rgba(121,180,207,0)}}
+.hero-media{position:relative;justify-self:end;width:min(430px,100%);aspect-ratio:9/14}
+.hero-media .frame{position:absolute;inset:0;border-radius:220px 220px var(--r) var(--r);overflow:hidden;box-shadow:0 60px 120px -40px rgba(0,0,0,.7);transform:translateY(calc(var(--py,0) * 1px))}
+.hero-media video,.hero-media img{width:100%;height:100%;object-fit:cover}
+.hero-media .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(11,30,38,.75))}
+.hero-media .ring{position:absolute;width:150px;height:150px;left:-62px;bottom:64px;z-index:2;animation:spin 22s linear infinite}
+.hero-media .ring text{font-family:var(--head);font-size:10.6px;letter-spacing:.42em;fill:var(--sand);text-transform:lowercase}
+.hero-media .ring-core{position:absolute;left:-62px;bottom:64px;width:150px;height:150px;z-index:2;display:grid;place-items:center}
+.hero-media .ring-core div{width:76px;height:76px;border-radius:50%;background:var(--sand);display:grid;place-items:center;padding:18px}
+.hero-media .ring-core path{fill:var(--petrol)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-media .tag{position:absolute;right:18px;bottom:22px;z-index:2;font-size:13px;color:var(--sand-2);display:flex;gap:8px;align-items:center}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:40px;padding-top:110px}
+  .hero-media{justify-self:center;width:min(360px,88%)}
+  .hero-media .ring,.hero-media .ring-core{width:120px;height:120px;left:-34px;bottom:40px}
+  .hero-media .ring-core div{width:62px;height:62px;padding:15px}
+}
+
+/* ---------- números ---------- */
+.stats{border-block:1px solid var(--line)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:38px 26px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-family:var(--head);font-weight:300;font-size:clamp(34px,4.4vw,54px);line-height:1;color:var(--sand);margin-bottom:10px}
+.stat span{font-size:14px;color:var(--ink-2)}
+@media (max-width:760px){.stats .wrap{grid-template-columns:1fr 1fr}.stat{padding:28px 18px}.stat:nth-child(3){border-left:0;padding-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* ---------- do terreno à chave ---------- */
+.build{height:420vh;background:linear-gradient(var(--deep),var(--petrol) 30%,var(--petrol) 70%,var(--deep))}
+.build .pin{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:1fr auto;align-items:center;gap:70px;overflow:hidden}
+.build .steps{list-style:none;margin-top:44px;position:relative;padding-left:34px}
+.build .steps::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.build .steps .bar{position:absolute;left:5px;top:8px;width:1px;height:calc((100% - 16px) * var(--p,0));background:var(--sky)}
+.build .steps li{position:relative;padding:10px 0;color:rgba(244,241,235,.32);transition:color .5s}
+.build .steps li::before{content:"";position:absolute;left:-34px;top:20px;width:11px;height:11px;border-radius:50%;border:1px solid var(--steel);background:var(--petrol);transition:background .4s,border-color .4s,transform .4s var(--ease)}
+.build .steps li.on{color:var(--ink)}
+.build .steps li.on::before{background:var(--sky);border-color:var(--sky);transform:scale(1.25)}
+.build .steps h3{font-size:clamp(20px,2.2vw,26px);font-weight:400}
+.build .steps p{font-size:15px;max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--ease),opacity .5s;color:var(--ink-2)}
+.build .steps li.on p{max-height:90px;opacity:1}
+.build .screen{position:relative;height:min(78svh,760px);aspect-ratio:9/16;border-radius:var(--r);overflow:hidden;background:#0d2630;box-shadow:0 50px 100px -30px rgba(0,0,0,.6)}
+.build canvas{width:100%;height:100%}
+.build .screen .pct{position:absolute;left:16px;top:14px;font-family:var(--head);font-size:12px;letter-spacing:.2em;background:rgba(11,30,38,.6);backdrop-filter:blur(6px);padding:7px 12px;border-radius:999px}
+.build .screen .caption{position:absolute;left:0;right:0;bottom:0;padding:60px 20px 18px;background:linear-gradient(transparent,rgba(11,30,38,.85));font-family:var(--head);font-size:20px;font-weight:400;display:none}
+.build .hint{position:absolute;right:16px;top:14px;font-size:12px;color:var(--sand-2);background:rgba(11,30,38,.6);backdrop-filter:blur(6px);padding:7px 12px;border-radius:999px;transition:opacity .4s}
+@media (max-width:900px){
+  .build{height:360vh}
+  .build .pin{grid-template-columns:1fr;place-items:center;gap:0;padding-top:70px}
+  .build .txt{display:none}
+  .build .screen{height:calc(100svh - 110px);max-width:calc(100vw - 32px)}
+  .build .screen .caption{display:block}
+}
+
+/* ---------- mobilie ---------- */
+.furnish{padding:140px 0}
+.furnish .grid{display:grid;grid-template-columns:.95fr 1.05fr;grid-template-areas:"intro view" "ctrl view";column-gap:70px;align-items:center}
+.furnish .intro{grid-area:intro;align-self:end}.furnish .ctrl{grid-area:ctrl;align-self:start}.furnish .room-view{grid-area:view}
+.rooms{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0 30px}
+.rooms button{padding:11px 18px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--ink-2);transition:all .35s}
+.rooms button:hover{border-color:var(--steel);color:var(--ink)}
+.rooms button[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:var(--petrol);font-weight:600}
+.slider{position:relative;margin-top:8px}
+.slider .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--steel);margin-bottom:12px;font-family:var(--head);letter-spacing:.12em;text-transform:uppercase}
+.slider input{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent;cursor:grab}
+.slider input:active{cursor:grabbing}
+.slider input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--sky) calc(var(--v,0)*100%),rgba(244,241,235,.15) 0)}
+.slider input::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--sky) calc(var(--v,0)*100%),rgba(244,241,235,.15) 0)}
+.slider input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-15px;border-radius:50%;background:var(--sand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23112F3A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:0 0 0 8px rgba(216,210,198,.15)}
+.slider input::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:var(--sand);box-shadow:0 0 0 8px rgba(216,210,198,.15)}
+.furnish .note{margin-top:26px;font-size:13px;color:var(--steel);display:flex;gap:10px;max-width:460px}
+.furnish .note svg{flex:none;width:18px;height:18px;margin-top:2px}
+.room-view{position:relative;justify-self:center;height:min(76svh,720px);aspect-ratio:9/16;border-radius:var(--r);overflow:hidden;background:#e9e7e2;box-shadow:0 50px 100px -30px rgba(0,0,0,.6)}
+.room-view canvas{width:100%;height:100%}
+.room-view .badge{position:absolute;left:16px;top:14px;font-family:var(--head);font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:rgba(11,30,38,.72);backdrop-filter:blur(6px);padding:8px 13px;border-radius:999px}
+.room-view .drag{position:absolute;inset:0;cursor:ew-resize;touch-action:pan-y}
+.room-view .hand{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:13px;background:rgba(11,30,38,.72);backdrop-filter:blur(6px);padding:9px 14px;border-radius:999px;display:flex;gap:8px;align-items:center;white-space:nowrap;transition:opacity .4s;pointer-events:none}
+@media (max-width:900px){.furnish{padding:100px 0}.furnish .grid{grid-template-columns:1fr;grid-template-areas:"intro" "view" "ctrl";row-gap:0}.furnish .room-view{margin:34px auto 0}.furnish .rooms{margin-top:26px}.room-view{height:auto;width:min(420px,100%)}}
+
+/* ---------- lançamento ---------- */
+.launch{padding:140px 0;background:var(--sand-2);color:var(--petrol)}
+.launch .eyebrow{color:#5b7380}
+.launch .lead{color:#3f5862}
+.launch .top{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap;margin-bottom:56px}
+.launch .status{display:inline-flex;gap:10px;align-items:center;padding:10px 16px;border-radius:999px;background:var(--petrol);color:var(--sand);font-size:14px;font-weight:600}
+.launch .status i{width:8px;height:8px;border-radius:50%;background:#7fd19b;animation:ping 2.4s infinite}
+.launch .board{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:16px}
+.launch .ph{position:relative;border-radius:var(--r);overflow:hidden;background:#d5d0c6}
+.launch .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.launch .ph:hover img{transform:scale(1.05)}
+.launch .ph.big{grid-row:span 2;aspect-ratio:9/13}
+.launch .ph span{position:absolute;left:14px;bottom:12px;font-size:12px;color:#fff;background:rgba(11,30,38,.55);backdrop-filter:blur(6px);padding:6px 11px;border-radius:999px}
+.launch .facts{grid-column:2/4;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fact{background:#fff;border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-height:170px}
+.fact svg{width:30px;height:30px;stroke:var(--petrol)}
+.fact b{display:block;font-family:var(--head);font-weight:400;font-size:26px;line-height:1.1}
+.fact small{color:#5b7380;font-size:14px}
+.launch .row2{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.launch .row2 .ph{aspect-ratio:4/5}
+.launch .cta{margin-top:40px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.launch .btn--solid{background:var(--petrol);color:var(--sand)}
+.launch .btn--solid:hover{background:#0b2530;box-shadow:0 14px 40px -12px rgba(17,47,58,.6)}
+@media (max-width:900px){.launch{padding:100px 0}.launch .board{grid-template-columns:1fr 1fr}.launch .ph.big{grid-column:1/3;grid-row:auto;aspect-ratio:4/5}.launch .facts{grid-column:1/3;grid-template-columns:1fr}.fact{min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px;padding:20px}.launch .row2{grid-column:1/3}}
+
+/* ---------- o que construímos ---------- */
+.work{padding:140px 0}
+.work .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:56px}
+.wcard{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;isolation:isolate;background:var(--petrol)}
+.wcard video,.wcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.4s var(--ease)}
+.wcard:hover video{transform:scale(1.04)}
+.wcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,30,38,.15) 30%,rgba(11,30,38,.92))}
+.wcard .in{position:absolute;inset:auto 0 0;padding:34px}
+.wcard .num{font-family:var(--head);font-size:13px;letter-spacing:.3em;color:var(--sand)}
+.wcard h3{font-size:clamp(30px,3.4vw,44px);margin:10px 0 12px}
+.wcard p{color:var(--ink-2);font-size:15px;max-width:400px}
+.wcard ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.wcard li{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(244,241,235,.28)}
+@media (max-width:760px){.work{padding:100px 0}.work .cards{grid-template-columns:1fr}.wcard{aspect-ratio:4/5}.wcard .in{padding:24px}}
+
+/* ---------- linha do tempo ---------- */
+.timeline{padding:40px 0 140px}
+.tl{position:relative;margin-top:60px;display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px}
+.tl::-webkit-scrollbar{display:none}
+.tl .item{scroll-snap-align:start;padding:0 26px 0 0;position:relative}
+.tl .item .dot{height:30px;position:relative;margin-bottom:22px}
+.tl .item .dot::before{content:"";position:absolute;left:0;right:0;top:14px;height:1px;background:var(--line)}
+.tl .item .dot::after{content:"";position:absolute;left:0;top:14px;height:1px;width:100%;background:var(--sky);transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) calc(var(--i)*.18s)}
+.tl .item .dot i{position:absolute;left:0;top:8px;width:13px;height:13px;border-radius:50%;background:var(--deep);border:1px solid var(--sky);z-index:1;transition:background .3s calc(var(--i)*.18s)}
+.tl.on .item .dot::after{transform:scaleX(1)}
+.tl.on .item .dot i{background:var(--sky)}
+.tl time{font-family:var(--head);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--sand)}
+.tl h3{font-size:20px;font-weight:400;margin:8px 0}
+.tl p{font-size:14px;color:var(--ink-2)}
+.tl-nav{display:flex;gap:10px}
+.tl-nav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:background .3s}
+.tl-nav button:hover{background:rgba(244,241,235,.08)}
+.tl-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+
+/* ---------- essência ---------- */
+.essence{padding:140px 0;background:var(--petrol);overflow:hidden}
+.essence .grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:80px;align-items:center}
+.essence .pic{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4}
+.essence .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.essence .pic span{position:absolute;left:16px;top:16px;font-family:var(--head);font-size:11px;letter-spacing:.25em;text-transform:uppercase;background:rgba(11,30,38,.7);backdrop-filter:blur(6px);padding:8px 12px;border-radius:999px}
+.essence blockquote{font-family:var(--head);font-weight:200;font-size:clamp(34px,4.6vw,62px);line-height:1.12;letter-spacing:-.02em}
+.essence blockquote b{font-weight:500;color:var(--sand)}
+.essence .sig{margin-top:26px;color:var(--steel);font-size:15px}
+.values{list-style:none;margin-top:48px;display:grid;gap:4px}
+.values li{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-family:var(--head);font-size:clamp(17px,1.7vw,21px);font-weight:300}
+.values li b{font-weight:500}
+.values svg{flex:none;width:28px;height:28px}
+.values svg circle{stroke:var(--sky);stroke-width:1.4;fill:none}
+.values svg path{stroke:var(--sky);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .7s var(--ease) calc(var(--i)*.25s + .2s)}
+.values.on svg path{stroke-dashoffset:0}
+.mission{margin-top:40px;padding:26px;border-radius:var(--r);background:rgba(11,30,38,.45);border:1px solid var(--line);font-size:16px;color:var(--ink-2)}
+.mission b{color:var(--ink)}
+@media (max-width:900px){.essence{padding:100px 0}.essence .grid{grid-template-columns:1fr;gap:44px}.essence .pic{aspect-ratio:4/5;max-width:440px}}
+
+/* ---------- primeiros clientes ---------- */
+.first{padding:140px 0 120px}
+.first .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}
+.first .ph{border-radius:var(--r);overflow:hidden;aspect-ratio:4/5}
+.first .ph img{width:100%;height:100%;object-fit:cover}
+.first .txt{padding:10px 0 0;grid-column:1/3;display:flex;justify-content:space-between;gap:40px;align-items:end;flex-wrap:wrap;margin-bottom:46px}
+.first .heart{display:inline-block;color:#E9C46A}
+@media (max-width:760px){.first{padding:100px 0}}
+
+/* ---------- simulação ---------- */
+.sim{padding:140px 0;background:linear-gradient(180deg,var(--deep),#0e2731)}
+.sim .grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:start}
+.quiz{background:var(--petrol);border:1px solid var(--line);border-radius:28px;padding:34px;position:relative;overflow:hidden;min-height:470px}
+.quiz .prog{display:flex;gap:6px;margin-bottom:30px}
+.quiz .prog i{flex:1;height:3px;border-radius:3px;background:rgba(244,241,235,.14);position:relative;overflow:hidden}
+.quiz .prog i::after{content:"";position:absolute;inset:0;background:var(--sky);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.quiz .prog i.on::after{transform:scaleX(1)}
+.quiz .q{display:none}
+.quiz .q.on{display:block;animation:qin .6s var(--ease)}
+@keyframes qin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.quiz .q small{font-family:var(--head);font-size:12px;letter-spacing:.25em;color:var(--steel);text-transform:uppercase}
+.quiz .q h3{font-size:clamp(24px,2.6vw,32px);font-weight:300;margin:10px 0 24px}
+.opts{display:grid;gap:10px}
+.opts button{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;padding:17px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(11,30,38,.35);font-size:16px;transition:border-color .3s,background .3s,transform .4s var(--ease)}
+.opts button:hover{border-color:var(--steel);transform:translateX(4px)}
+.opts button[aria-pressed=true]{border-color:var(--sky);background:rgba(121,180,207,.12)}
+.opts button span{font-size:13px;color:var(--steel)}
+.quiz input[type=text]{width:100%;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(11,30,38,.35);color:var(--ink);font:inherit;font-size:17px;outline:none;transition:border-color .3s}
+.quiz input[type=text]:focus{border-color:var(--sky)}
+.quiz .row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+.quiz .back{color:var(--steel);font-size:14px;padding:8px 0}
+.quiz .back[hidden]{display:block;visibility:hidden}
+.msg{white-space:pre-line;background:rgba(11,30,38,.5);border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:15px;color:var(--ink-2);margin-bottom:18px}
+.quiz .done-ctas{display:flex;flex-wrap:wrap;gap:12px}
+.quiz .ok{font-size:13px;color:#9fd8b2;margin-top:12px;min-height:20px}
+.sim .why{list-style:none;margin-top:36px;display:grid;gap:18px}
+.sim .why li{display:flex;gap:16px;color:var(--ink-2);font-size:15px}
+.sim .why b{color:var(--ink);display:block;font-weight:600}
+.sim .why i{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(121,180,207,.12);display:grid;place-items:center;font-style:normal;font-family:var(--head);color:var(--sky);font-size:14px}
+@media (max-width:900px){.sim{padding:100px 0}.sim .grid{grid-template-columns:1fr;gap:44px}.quiz{padding:26px 20px;min-height:0}}
+
+/* ---------- rodapé ---------- */
+footer{padding:90px 0 40px;border-top:1px solid var(--line)}
+footer .big{font-family:var(--head);font-weight:200;font-size:clamp(46px,11vw,170px);letter-spacing:.04em;line-height:.9;color:var(--sand);display:flex;align-items:flex-end;gap:.2em;margin-bottom:60px}
+footer .big svg{height:.92em}
+footer .big svg path{fill:var(--sand)}
+footer .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;font-size:15px;color:var(--ink-2)}
+footer h4{font-family:var(--head);font-weight:400;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--steel);margin-bottom:12px}
+footer a{border-bottom:1px solid transparent;transition:border-color .3s,color .3s}
+footer a:hover{color:var(--ink);border-color:var(--ink)}
+footer .legal{margin-top:60px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--steel)}
+@media (max-width:760px){footer .cols{grid-template-columns:1fr}}
+
+/* revelação simples */
+[data-reveal]{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform 1.1s var(--ease)}
+[data-reveal].in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none}#intro{display:none}}
+</style>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <div class="box">
+    <svg viewBox="0 0 63 100"><path class="p1" d="M43.3 0 41 .6 2.8 39.1.1 43.4 0 95.3 1.1 97.5 3.2 99 8.2 99.9 16.3 99.7 20 99 21.9 97 22.3 58 23.3 55.8 25.1 53.4 29.2 49.2 42.7 37.1 45.9 33.5 47.1 31.6 47.3 29.9 47.2 1.1 45.7 0Z"/><path class="p2" d="M60 30.4 58.4 30.9 31.8 57.6 30 60.5 30.1 97.1 32 99.2 35.6 99.9 41.8 99.7 44.2 99 45.3 94.6 45.3 70.8 47.3 67.5 59 56.7 61.8 53.8 62.8 51.6 62.7 31 62 30.5Z"/></svg>
+    <div class="word">realize<small>construtora</small></div>
+  </div>
+</div>
+
+<header id="top">
+  <div class="wrap nav">
+    <a href="#inicio" class="brand" aria-label="Realize Construtora, início">
+      <svg class="logo-mark" viewBox="0 0 63 100"><path d="M43.3 0 41 .6 2.8 39.1.1 43.4 0 95.3 1.1 97.5 3.2 99 8.2 99.9 16.3 99.7 20 99 21.9 97 22.3 58 23.3 55.8 25.1 53.4 29.2 49.2 42.7 37.1 45.9 33.5 47.1 31.6 47.3 29.9 47.2 1.1 45.7 0Z"/><path d="M60 30.4 58.4 30.9 31.8 57.6 30 60.5 30.1 97.1 32 99.2 35.6 99.9 41.8 99.7 44.2 99 45.3 94.6 45.3 70.8 47.3 67.5 59 56.7 61.8 53.8 62.8 51.6 62.7 31 62 30.5Z"/></svg>
+      <span>realize<small>construtora</small></span>
+    </a>
+    <ul>
+      <li><a href="#obra">Como construímos</a></li>
+      <li><a href="#ambientes">Ambientes</a></li>
+      <li><a href="#lancamento">Lançamento</a></li>
+      <li><a href="#essencia">Quem somos</a></li>
+    </ul>
+    <a href="#simular" class="btn btn--solid">Simular</a>
+  </div>
+</header>
+
+<main>
+<section class="wrap hero" id="inicio">
+  <div class="grid-bg"></div>
+  <div style="position:relative">
+    <p class="eyebrow">Vitória da Conquista · desde 2018</p>
+    <h1 class="h-words">Realizamos o seu sonho da <em>casa própria.</em></h1>
+    <p class="lead">Obras residenciais e galpões com uma experiência pensada do terreno à entrega das chaves. Presente em mais de 100 projetos.</p>
+    <div class="ctas">
+      <a href="#simular" class="btn btn--solid">Fazer minha simulação <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="#obra" class="btn btn--ghost">Ver a casa nascer</a>
+    </div>
+    <p class="loc"><i></i> Lançamento no Parque Conveima I: obra iniciada</p>
+  </div>
+  <div class="hero-media">
+    <div class="frame">
+      <video src="video/aereo.mp4" poster="img/aereo.jpg" autoplay muted loop playsinline preload="auto"></video>
+    </div>
+    <svg class="ring" viewBox="0 0 150 150" aria-hidden="true"><defs><path id="circ" d="M75 75m-58 0a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/></defs><text><textPath href="#circ">realize construtora · realize construtora ·</textPath></text></svg>
+    <div class="ring-core" aria-hidden="true"><div><svg viewBox="0 0 63 100" style="height:100%"><path d="M43.3 0 41 .6 2.8 39.1.1 43.4 0 95.3 1.1 97.5 3.2 99 8.2 99.9 16.3 99.7 20 99 21.9 97 22.3 58 23.3 55.8 25.1 53.4 29.2 49.2 42.7 37.1 45.9 33.5 47.1 31.6 47.3 29.9 47.2 1.1 45.7 0Z"/><path d="M60 30.4 58.4 30.9 31.8 57.6 30 60.5 30.1 97.1 32 99.2 35.6 99.9 41.8 99.7 44.2 99 45.3 94.6 45.3 70.8 47.3 67.5 59 56.7 61.8 53.8 62.8 51.6 62.7 31 62 30.5Z"/></svg></div></div>
+    <p class="tag">📍 Vitória da Conquista, BA</p>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="stat"><b>2018</b><span>Realizando sonhos desde</span></div>
+    <div class="stat"><b class="count">+100</b><span>projetos com a nossa presença</span></div>
+    <div class="stat"><b>3/4</b><span>com suíte no próximo empreendimento</span></div>
+    <div class="stat"><b>2</b><span>frentes: residências e galpões</span></div>
+  </div>
+</section>
+
+<section class="build" id="obra">
+  <div class="wrap pin">
+    <div class="txt">
+      <p class="eyebrow">Do terreno à chave</p>
+      <h2>Role a página e veja <b>uma casa nascer.</b></h2>
+      <ol class="steps">
+        <span class="bar"></span>
+        <li><h3>O terreno certo</h3><p>Escolhemos localizações com qualidade de vida, como o Parque Conveima I.</p></li>
+        <li><h3>Projeto e fundação</h3><p>Cada detalhe é planejado antes de a obra sair do papel.</p></li>
+        <li><h3>Estrutura e laje</h3><p>Etapas concluídas com excelência, qualidade e precisão.</p></li>
+        <li><h3>Um novo lar nasce aqui</h3><p>Acabamento cuidadoso e a alegria de entregar as chaves.</p></li>
+      </ol>
+    </div>
+    <div class="screen">
+      <canvas id="obraCanvas" aria-label="Vista aérea de um terreno vazio que se transforma em uma casa pronta conforme a página rola"></canvas>
+      <span class="pct" id="obraPct">0%</span>
+      <span class="hint" id="obraHint">↓ role devagar</span>
+      <div class="caption" id="obraCap">O terreno certo</div>
+    </div>
+  </div>
+</section>
+
+<section class="furnish" id="ambientes">
+  <div class="wrap grid">
+    <div class="intro">
+      <p class="eyebrow">Sinta antes de morar</p>
+      <h2 class="h-words">Arraste e <b>mobilie</b> a sua futura casa.</h2>
+      <p class="lead" style="margin-top:22px">Estes são ambientes reais do nosso empreendimento. Deslize o controle e veja cada cômodo ganhar vida, como se você já estivesse morando nele.</p>
+    </div>
+    <div class="ctrl">
+      <div class="rooms" role="group" aria-label="Escolha o ambiente">
+        <button data-room="sala" aria-pressed="true">Sala</button>
+        <button data-room="quarto">Quarto</button>
+        <button data-room="suite">Suíte</button>
+        <button data-room="quintal">Área externa</button>
+      </div>
+      <div class="slider">
+        <div class="lbl"><span>Vazio</span><span>Mobiliado</span></div>
+        <input type="range" id="furn" min="0" max="1000" value="0" aria-label="Quanto do ambiente está mobiliado">
+      </div>
+      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5" stroke-linecap="round"/></svg>Os móveis foram criados com inteligência artificial para você imaginar cada detalhe. Paredes, piso e acabamento são da obra.</p>
+    </div>
+    <div class="room-view">
+      <canvas id="roomCanvas" aria-label="Ambiente sendo mobiliado"></canvas>
+      <span class="badge" id="roomBadge">Sala</span>
+      <div class="drag" id="roomDrag"></div>
+      <span class="hand" id="roomHand">↔ arraste na foto</span>
+    </div>
+  </div>
+</section>
+
+<section class="launch" id="lancamento">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <p class="eyebrow">Próximo empreendimento</p>
+        <h2 class="h-words">Parque <b>Conveima I</b></h2>
+        <p class="lead" style="margin-top:18px">A construção do seu sonho já começou. Casas com 3/4, sendo 1 suíte, em uma localização privilegiada de Vitória da Conquista.</p>
+      </div>
+      <span class="status"><i></i> Obra em andamento</span>
+    </div>
+    <div class="board">
+      <div class="ph big" data-reveal><img src="img/casa-pronta.jpg" alt="Vista aérea da casa do empreendimento pronta" loading="lazy"><span>Projeção da casa pronta</span></div>
+      <div class="facts cascade">
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><div><b>3/4</b><small>quartos</small></div></div>
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 21v-3M21 21v-3M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg><div><b>1 suíte</b><small>com banheiro privativo</small></div></div>
+        <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>Parque Conveima I</b><small>localização privilegiada</small></div></div>
+      </div>
+      <div class="row2">
+        <div class="ph" data-reveal><img src="img/cozinha.jpg" alt="Cozinha com armários planejados" loading="lazy"><span>Cozinha</span></div>
+        <div class="ph" data-reveal><img src="img/fachada.jpg" alt="Fachada da casa" loading="lazy"><span>Fachada</span></div>
+      </div>
+    </div>
+    <div class="cta">
+      <a href="#simular" class="btn btn--solid">Quero fazer minha simulação <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <span style="font-size:14px;color:#5b7380">Dê o próximo passo rumo à casa própria.</span>
+    </div>
+  </div>
+</section>
+
+<section class="work" id="servicos">
+  <div class="wrap">
+    <p class="eyebrow">O que construímos</p>
+    <h2 class="h-words">Obras residenciais <b>e galpões.</b></h2>
+    <div class="cards">
+      <article class="wcard" data-reveal>
+        <video src="video/laje.mp4" poster="img/laje.jpg" muted loop playsinline preload="none"></video>
+        <div class="in">
+          <span class="num">01</span>
+          <h3>Obras residenciais</h3>
+          <p>Mais do que construir casas, construímos histórias, lares e conquistas. Cada etapa é entregue com qualidade e precisão.</p>
+          <ul><li>Casas</li><li>Laje concretada</li><li>Acabamento</li></ul>
+        </div>
+      </article>
+      <article class="wcard" data-reveal>
+        <video src="video/galpao.mp4" poster="img/galpao.jpg" muted loop playsinline preload="none"></video>
+        <div class="in">
+          <span class="num">02</span>
+          <h3>Galpões</h3>
+          <p>Soluções sólidas e eficientes para o seu negócio. Construir é transformar projetos em realidade.</p>
+          <ul><li>Estrutura metálica</li><li>Piso industrial</li><li>Execução completa</li></ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="timeline">
+  <div class="wrap">
+    <div class="tl-head">
+      <div>
+        <p class="eyebrow">Acompanhe de perto</p>
+        <h2 class="h-words">Cada avanço, <b>registrado.</b></h2>
+      </div>
+      <div class="tl-nav"><button id="tlPrev" aria-label="Anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="tlNext" aria-label="Próximo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="tl" id="tl">
+      <div class="item" style="--i:0"><div class="dot"><i></i></div><time>2018</time><h3>Nasce a Realize</h3><p>Desde lá, a nossa missão é transformar sonhos em realidade.</p></div>
+      <div class="item" style="--i:1"><div class="dot"><i></i></div><time>Nov 2025</time><h3>Nova identidade</h3><p>Nova marca, o mesmo propósito: realizar o seu sonho com uma experiência incrível.</p></div>
+      <div class="item" style="--i:2"><div class="dot"><i></i></div><time>Nov 2025</time><h3>Primeiras chaves</h3><p>Entrega de um brinde especial para os nossos primeiros clientes.</p></div>
+      <div class="item" style="--i:3"><div class="dot"><i></i></div><time>Dez 2025</time><h3>Parque Conveima I</h3><p>Começa a construção do próximo empreendimento: 3/4 com suíte.</p></div>
+      <div class="item" style="--i:4"><div class="dot"><i></i></div><time>Fev 2026</time><h3>Laje concretada</h3><p>Mais um marco do processo executivo entregue com qualidade.</p></div>
+      <div class="item" style="--i:5"><div class="dot"><i></i></div><time>Jun 2026</time><h3>Galpão ganhando forma</h3><p>Mais uma obra saindo do papel, etapa por etapa.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="essence" id="essencia">
+  <div class="wrap grid">
+    <div class="pic" data-reveal><img src="img/ceo.jpg" alt="O CEO da Realize em frente às casas entregues" loading="lazy"><span>O olhar do CEO</span></div>
+    <div>
+      <p class="eyebrow">A essência da Realize</p>
+      <blockquote class="h-words">Todo sonho precisa de alguém que <b>acredite nele.</b></blockquote>
+      <p class="sig">Nós acreditamos e realizamos. Desde 2018.</p>
+      <ul class="values" id="values">
+        <li style="--i:0"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5"/><path d="M8.5 14.5l3.6 3.6 7.4-8"/></svg><span><b>Honramos</b> a confiança dos clientes</span></li>
+        <li style="--i:1"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5"/><path d="M8.5 14.5l3.6 3.6 7.4-8"/></svg><span><b>Superamos</b> expectativas</span></li>
+        <li style="--i:2"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5"/><path d="M8.5 14.5l3.6 3.6 7.4-8"/></svg><span><b>Realizamos</b> com verdade</span></li>
+      </ul>
+      <p class="mission">Focados no futuro, nos tornamos uma construtora movida pela <b>excelência</b> e por uma profunda <b>visão humana</b>. Nossa missão é abençoar pessoas e realizar o sonho da casa própria.</p>
+    </div>
+  </div>
+</section>
+
+<section class="first">
+  <div class="wrap grid">
+    <div class="txt">
+      <div>
+        <p class="eyebrow">Hoje é dia de celebrar</p>
+        <h2 class="h-words">Cada entrega é <b>uma história</b> que começa.</h2>
+      </div>
+      <p class="lead">Nossos primeiros clientes receberam as chaves e um brinde especial. Uma família que conhecemos através dos nossos parceiros corretores <span class="heart">♥</span></p>
+    </div>
+    <div class="ph" data-reveal><img src="img/entrega.jpg" alt="Entrega das chaves aos primeiros clientes" loading="lazy"></div>
+    <div class="ph" data-reveal><img src="img/obra-ceo.jpg" alt="Acompanhamento da obra na laje" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="sim" id="simular">
+  <div class="wrap grid">
+    <div>
+      <p class="eyebrow">Faça sua simulação</p>
+      <h2 class="h-words">Seu próximo passo <b>rumo à casa própria.</b></h2>
+      <p class="lead" style="margin-top:20px">Responda 4 perguntas rápidas. A gente monta a mensagem e você envia direto para a Realize.</p>
+      <ul class="why">
+        <li><i>01</i><div><b>Sem compromisso</b>Você conversa com a equipe e tira todas as dúvidas.</div></li>
+        <li><i>02</i><div><b>Atendimento humano</b>Cada cliente recebe uma experiência única.</div></li>
+        <li><i>03</i><div><b>Do primeiro contato à chave</b>Acompanhamos você em cada etapa.</div></li>
+      </ul>
+    </div>
+    <div class="quiz" id="quiz">
+      <div class="prog"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="q on" data-step="0" data-key="interesse">
+        <small>Passo 1 de 4</small><h3>O que você procura?</h3>
+        <div class="opts">
+          <button>Casa no Parque Conveima I <span>3/4 com suíte</span></button>
+          <button>Construir no meu terreno <span>obra residencial</span></button>
+          <button>Construir um galpão <span>para empresa</span></button>
+        </div>
+      </div>
+      <div class="q" data-step="1" data-key="renda">
+        <small>Passo 2 de 4</small><h3>Qual a renda familiar mensal?</h3>
+        <div class="opts">
+          <button>Até R$ 3 mil</button>
+          <button>De R$ 3 mil a R$ 5 mil</button>
+          <button>De R$ 5 mil a R$ 8 mil</button>
+          <button>Acima de R$ 8 mil</button>
+        </div>
+      </div>
+      <div class="q" data-step="2" data-key="fgts">
+        <small>Passo 3 de 4</small><h3>Pretende usar o FGTS?</h3>
+        <div class="opts">
+          <button>Sim</button>
+          <button>Não</button>
+          <button>Ainda não sei</button>
+        </div>
+      </div>
+      <div class="q" data-step="3" data-key="nome">
+        <small>Passo 4 de 4</small><h3>Como podemos te chamar?</h3>
+        <input type="text" id="nome" placeholder="Seu nome" autocomplete="given-name" maxlength="40">
+        <div class="row"><span></span><button class="btn btn--solid" id="toEnd">Ver minha mensagem <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      </div>
+      <div class="q" data-step="4">
+        <small>Tudo pronto</small><h3>Sua mensagem para a Realize</h3>
+        <div class="msg" id="msg"></div>
+        <div class="done-ctas" id="sendBox"></div>
+        <p class="ok" id="ok" aria-live="polite"></p>
+      </div>
+      <div class="row" style="margin-top:22px"><button class="back" id="back" hidden>← Voltar</button><span></span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="big"><svg viewBox="0 0 63 100" aria-hidden="true"><path d="M43.3 0 41 .6 2.8 39.1.1 43.4 0 95.3 1.1 97.5 3.2 99 8.2 99.9 16.3 99.7 20 99 21.9 97 22.3 58 23.3 55.8 25.1 53.4 29.2 49.2 42.7 37.1 45.9 33.5 47.1 31.6 47.3 29.9 47.2 1.1 45.7 0Z"/><path d="M60 30.4 58.4 30.9 31.8 57.6 30 60.5 30.1 97.1 32 99.2 35.6 99.9 41.8 99.7 44.2 99 45.3 94.6 45.3 70.8 47.3 67.5 59 56.7 61.8 53.8 62.8 51.6 62.7 31 62 30.5Z"/></svg>realize</div>
+    <div class="cols">
+      <div><h4>Realize Construtora</h4><p>Realizamos o seu sonho da casa própria, proporcionando uma experiência. Obras residenciais e galpões.</p></div>
+      <div><h4>Onde estamos</h4><p>Vitória da Conquista, Bahia</p></div>
+      <div><h4>Fale com a gente</h4><p><a href="https://www.instagram.com/realizeconstrutora.vca/" target="_blank" rel="noopener">@realizeconstrutora.vca</a></p><p><a href="#simular">Fazer simulação</a></p></div>
+    </div>
+    <div class="legal"><span>© <span id="ano">2026</span> Realize Construtora. Desde 2018.</span><span>Site por Cleiton Vianna</span></div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -4,7 +4,8 @@
   "description": "Portfólio 3D em blocos (Three.js). O site publicado não precisa de build: js/app.js já vem pronto.",
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=js/app.js && esbuild src/cafe/main.js --bundle --minify --format=esm --target=es2020 --outfile=projetos/cafeteria/app.js && esbuild src/odonto/main.js --bundle --minify --format=esm --target=es2020 --outfile=projetos/odonto/app.js && esbuild src/academia/main.js --bundle --minify --format=esm --target=es2020 --outfile=projetos/academia/app.js",
-    "watch": "esbuild src/main.js --bundle --format=esm --target=es2020 --outfile=js/app.js --watch"
+    "watch": "esbuild src/main.js --bundle --format=esm --target=es2020 --outfile=js/app.js --watch",
+    "build:realize": "esbuild src/realize/main.js --bundle --minify --format=iife --target=es2020 --outfile=projetos/realize/app.js"
   },
   "dependencies": {
     "three": "0.187.0"
