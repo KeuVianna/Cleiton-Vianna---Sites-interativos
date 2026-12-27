@@ -173,6 +173,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
   background: linear-gradient(90deg, rgba(10, 16, 40, .42) 0%, rgba(10, 16, 40, .12) 45%, transparent 68%);
 }
 .hero { position: relative; max-width: 640px; }
+/* a caixa do texto não pode cobrir a ilha: só os botões recebem clique */
+.sec > .hero { pointer-events: none; }
+.sec > .hero a, .sec > .hero button { pointer-events: auto; }
 .hero__title {
   font-size: clamp(58px, 10vw, 148px);
   line-height: .9; letter-spacing: -0.045em;
