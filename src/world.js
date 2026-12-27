@@ -89,8 +89,12 @@ export const PLACES = {
 };
 export const PEDESTALS = [18, 20, 22, 24].map((x) => ({ x, z: 46 }));
 
+// terrenos para os prédios dos clientes (canto x, z)
+export const LOTS = [{ x: 30, z: 41 }, { x: 24, z: 19 }, { x: 35, z: 19 }];
+
 export class World {
-  constructor(seed = 7) {
+  constructor(seed = 7, clients = []) {
+    this.clients = clients.slice(0, LOTS.length);
     this.seed = seed;
     this.data = new Uint8Array(SX * SY * SZ);
     this.waterfall = null;
@@ -243,6 +247,30 @@ export class World {
       if (r < 0.13) this.set(x, y + 1, z, B.TALLGRASS);
       else if (r < 0.19) this.set(x, y + 1, z, [B.FLOWER_R, B.FLOWER_Y, B.FLOWER_W, B.FLOWER_B][Math.floor(R() * 4)]);
     }
+    this.shops = this.clients.map((c, i) => this.buildShop(LOTS[i], B[c.cor] || B.BRICK));
+  }
+
+  // lojinha de 5x4 com vitrine, toldo e luz; entra depois de tudo pronto para não mudar o resto da ilha
+  buildShop({ x: x0, z: z0 }, wall) {
+    const x1 = x0 + 4, z1 = z0 + 3;
+    // tira por inteiro as árvores que encostam no terreno
+    for (let z = z0 - 4; z <= z1 + 5; z++) for (let x = x0 - 4; x <= x1 + 4; x++) for (let y = BASE; y < 40; y++) {
+      const id = this.get(x, y, z);
+      if (id === B.LOG || id === B.LEAVES || id === B.PINK) this.set(x, y, z, B.AIR);
+    }
+    let y = 0;
+    for (let z = z0; z <= z1 + 1; z++) for (let x = x0; x <= x1; x++) y = Math.max(y, this.topY(x, z));
+    for (let z = z0; z <= z1 + 1; z++) for (let x = x0; x <= x1; x++) {
+      for (let yy = this.topY(x, z) + 1; yy < y; yy++) this.set(x, yy, z, B.STONE);
+      this.set(x, y, z, z > z1 ? B.PATH : B.STONEBRICK);
+      for (let yy = y + 1; yy <= y + 7; yy++) this.set(x, yy, z, B.AIR);
+      if (z > z1) continue;
+      const side = x === x0 || x === x1 || z === z0 || z === z1;
+      for (let yy = y + 1; yy <= y + 5; yy++) if (side) this.set(x, yy, z, wall);
+      this.set(x, y + 6, z, side ? B.STONEBRICK : B.ROOF);
+    }
+    this.set(x0, y + 7, z1, B.LAMP); this.set(x1, y + 7, z1, B.LAMP);
+    return { x: x0 + 2.5, y: y + 1, z: z1 + 1 };
   }
 
   buildCabin() {

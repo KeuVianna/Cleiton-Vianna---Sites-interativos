@@ -4,12 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cleiton Vianna — Sites interativos</title>
-  <meta name="claude:search" content="Portfólio 3D interativo em português, no estilo de jogo de blocos (voxel). Uma ilha flutuante feita de blocos, com cabana, galeria de projetos, oficina, farol, lago e cachoeira, cerejeiras com pétalas caindo e nuvens de blocos. A câmera voa pela ilha conforme o scroll e o dia vira noite até o contato. Dá para quebrar blocos clicando e, no modo explorar, girar a ilha e construir com uma barra de blocos.">
-  <meta name="description" content="Portfólio de Cleiton Vianna, criador de sites interativos em 3D: uma ilha de blocos que você explora, quebra e constrói.">
+  <meta name="claude:search" content="Portfólio 3D interativo em português, no estilo de jogo de blocos (voxel). Uma ilha flutuante feita de blocos, com cabana, galeria de projetos, oficina, farol, lago e cachoeira, cerejeiras com pétalas caindo e nuvens de blocos. A câmera voa pela ilha conforme o scroll e o dia vira noite até o contato. Dá para quebrar blocos clicando e, no modo explorar, girar a ilha, construir, caminhar com um personagem e procurar cinco cristais escondidos.">
+  <meta name="description" content="Portfólio de Cleiton Vianna, criador de sites interativos em 3D: uma ilha de blocos em que você caminha, quebra, constrói e procura cristais.">
   <meta name="theme-color" content="#0B1020">
   <meta property="og:title" content="Cleiton Vianna — Sites interativos">
   <meta property="og:description" content="Uma ilha de blocos em 3D que você pode explorar, quebrar e construir.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://keuvianna.github.io/Cleiton-Vianna---Sites-interativos/">
+  <meta property="og:image" content="https://keuvianna.github.io/Cleiton-Vianna---Sites-interativos/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ilha flutuante feita de blocos, com cabana, farol, cachoeira e um balão.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 58 18v28L32 60 6 46V18z' fill='%2338BDF8'/%3E%3Cpath d='M32 4 58 18 32 32 6 18z' fill='%23B5ECFF'/%3E%3Cpath d='M32 32v28L6 46V18z' fill='%231C86C4'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,6 +42,7 @@
       <a href="#sobre">Sobre</a>
       <a href="#projetos">Projetos</a>
       <a href="#faco">Serviços</a>
+      <a href="#como">Como funciona</a>
       <a href="#contato">Contato</a>
     </nav>
     <div class="nav__actions">
@@ -60,6 +67,7 @@
           <li><span class="key">↓</span>Role para voar pela ilha</li>
           <li class="hint--mouse"><span class="key">●</span>Clique num bloco para quebrar</li>
           <li class="hint--touch"><span class="key">●</span>Toque num bloco para quebrar</li>
+          <li class="hint--hunt"><button type="button" data-walk><span class="key" aria-hidden="true">◆</span>Ache os 5 cristais <b data-gems>0/5</b></button></li>
         </ul>
       </div>
     </section>
@@ -82,15 +90,14 @@
       <div class="panel panel--wide" data-reveal>
         <p class="eyebrow pixel"><span>02</span> Projetos</p>
         <h2 id="projetosTitulo">A galeria</h2>
+        <p class="panel__note" id="demoNote">Sites de demonstração, feitos para você testar. As empresas são fictícias.</p>
         <!--
-          COMO ADICIONAR UM PROJETO REAL:
-          1) troque o título, o texto e as tags do cartão;
-          2) em <a class="btn-site">, coloque o endereço em href="https://..." e
-             remova class="is-soon" e aria-disabled.
-          Copie um <li class="card"> inteiro para criar mais cartões.
+          CLIENTE REAL: não mexa aqui. Preencha "clientes" em js/config.js e o cartão
+          (e o prédio na ilha) aparecem sozinhos, antes dos projetos de demonstração.
         -->
-        <ul class="cards">
+        <ul class="cards" id="cards">
           <li class="card card--1">
+            <img class="card__img" src="assets/galeria/ilha.webp" width="620" height="800" loading="lazy" alt="Ilha de blocos flutuante">
             <span class="card__num pixel">01</span>
             <h3>Este portfólio</h3>
             <p>Ilha de blocos em 3D, câmera guiada pelo scroll, dia e noite, construção ao vivo.</p>
@@ -98,6 +105,7 @@
             <a class="btn-site" href="#inicio">Ver site <span aria-hidden="true">→</span></a>
           </li>
           <li class="card card--2">
+            <img class="card__img" src="assets/galeria/cafeteria.webp" width="620" height="800" loading="lazy" alt="Página inicial da Torra &amp; Tempo com a xícara em 3D">
             <span class="card__num pixel">02</span>
             <h3>Torra &amp; Tempo</h3>
             <p>Cafeteria com xícara em 3D, montador de bebida com preço ao vivo, cardápio e reservas.</p>
@@ -105,6 +113,7 @@
             <a class="btn-site" href="projetos/cafeteria/index.html">Ver site <span aria-hidden="true">→</span></a>
           </li>
           <li class="card card--3">
+            <img class="card__img" src="assets/galeria/odonto.webp" width="620" height="800" loading="lazy" alt="Página inicial da Lume com o sorriso em 3D">
             <span class="card__num pixel">03</span>
             <h3>Lume Odontologia</h3>
             <p>Clínica com simulador de clareamento, mapa do sorriso, alinhadores no scroll e agenda.</p>
@@ -112,6 +121,7 @@
             <a class="btn-site" href="projetos/odonto/index.html">Ver site <span aria-hidden="true">→</span></a>
           </li>
           <li class="card card--4">
+            <img class="card__img" src="assets/galeria/academia.webp" width="620" height="800" loading="lazy" alt="Página inicial da Pulso com o kettlebell em 3D">
             <span class="card__num pixel">04</span>
             <h3>Pulso Academia</h3>
             <p>Academia com kettlebell 3D, mapa do corpo que acende os músculos de cada treino, planos com preço ao vivo e grade de aulas.</p>
@@ -136,10 +146,27 @@
       </div>
     </section>
 
-    <!-- ===== 5. CONTATO ===== -->
+    <!-- ===== 5. COMO FUNCIONA ===== -->
+    <section class="sec sec--left" id="como" data-scene="como" aria-labelledby="comoTitulo">
+      <div class="panel" data-reveal>
+        <p class="eyebrow pixel"><span>04</span> Como funciona</p>
+        <h2 id="comoTitulo">Da conversa ao site no ar</h2>
+        <ol class="steps">
+          <li><h3>Conversa</h3><p>Você me conta no WhatsApp o que faz, quem quer atender e que sites acha bonitos.</p></li>
+          <li><h3>Prévia</h3><p>Eu monto uma versão para você abrir no celular, testar e pedir ajustes.</p></li>
+          <li><h3>No ar</h3><p>Com o seu ok, publico o site e te mando o endereço para divulgar.</p></li>
+        </ol>
+        <!-- prazo e lista do que inclui: js/config.js -->
+        <p class="steps__time" id="howTime" hidden>Prazo: <b></b></p>
+        <div id="howIncl" hidden><h3 class="steps__sub">O que inclui</h3><ul class="incl"></ul></div>
+        <a class="btn btn--wa" data-key="whatsapp" href="#contato" target="_blank" rel="noopener">Pedir uma prévia</a>
+      </div>
+    </section>
+
+    <!-- ===== 6. CONTATO ===== -->
     <section class="sec sec--left" id="contato" data-scene="contato" aria-labelledby="contatoTitulo">
       <div class="panel" data-reveal>
-        <p class="eyebrow pixel"><span>04</span> Contato</p>
+        <p class="eyebrow pixel"><span>05</span> Contato</p>
         <h2 id="contatoTitulo" class="contact__title">Vamos construir o <span>seu</span>?</h2>
         <p>O farol está aceso. Escolha o canal que for melhor para você.</p>
         <div class="mag-grid">
@@ -165,27 +192,65 @@
     </section>
   </main>
 
+  <!-- placas em cima das construções: a ilha também é o menu -->
+  <nav class="pins" id="pins" aria-label="Lugares da ilha"></nav>
+
+  <div class="tip" id="tip" aria-hidden="true"></div>
+
+  <a class="wa" id="waFixed" data-key="whatsapp" href="#contato" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.2 17.3L2 22l4.8-1.2A11 11 0 0 0 22 12a10.9 10.9 0 0 0-1.5-8.5ZM12 20a8.9 8.9 0 0 1-4.5-1.2l-.3-.2-2.8.7.8-2.7-.2-.3A9 9 0 1 1 12 20Zm5-6.7c-.3-.1-1.6-.8-1.9-.9s-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a7.3 7.3 0 0 1-3.6-3.1c-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4.1c1.7.7 2.4.8 3.3.6a2.8 2.8 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3Z"/></svg><span>Quero um site</span></a>
+
   <!-- ===== Modo explorar ===== -->
   <div class="explore" id="exploreUI" hidden>
     <div class="explore__top">
       <div class="explore__info">
         <p class="pixel">Modo explorar</p>
-        <p class="explore__help explore__help--mouse">Arraste para girar · roda para zoom · botão direito arrasta<br>Clique: usa a ferramenta · Teclas 1–9 escolhem o bloco · Q quebrar · E colocar</p>
-        <p class="explore__help explore__help--touch">Arraste para girar · pinça para zoom<br>Toque num bloco para usar a ferramenta</p>
+        <p class="explore__help explore__help--walk explore__help--mouse">WASD ou setas para andar · espaço pula · Shift corre<br>Arraste para girar a câmera · clique usa a ferramenta</p>
+        <p class="explore__help explore__help--walk explore__help--touch">Use o controle para andar e o botão para pular<br>Arraste a tela para girar a câmera</p>
+        <p class="explore__help explore__help--fly explore__help--mouse">Arraste para girar · roda para zoom · botão direito arrasta<br>Clique: usa a ferramenta · Teclas 1–9 escolhem o bloco · Q quebrar · E colocar</p>
+        <p class="explore__help explore__help--fly explore__help--touch">Arraste para girar · pinça para zoom<br>Toque num bloco para usar a ferramenta</p>
       </div>
       <div class="explore__btns">
+        <span class="chip chip--gems"><i aria-hidden="true">◆</i><span class="sr">Cristais encontrados: </span><b data-gems>0/5</b></span>
+        <label class="chip chip--hour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="sr">Hora do dia</span><input type="range" id="hour" min="0" max="5" step="0.01" value="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></label>
+        <button type="button" class="chip" id="photoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>Foto</button>
         <button type="button" class="chip" id="resetIsland">Restaurar ilha</button>
         <button type="button" class="btn btn--small" id="exitExplore">Sair <span aria-hidden="true">✕</span></button>
       </div>
     </div>
     <div class="explore__bottom">
+      <div class="explore__row">
+      <div class="tools" role="group" aria-label="Modo">
+        <button type="button" class="tool" data-mode="fly" aria-pressed="true">Voar</button>
+        <button type="button" class="tool" data-mode="walk" aria-pressed="false">Caminhar</button>
+      </div>
       <div class="tools" role="group" aria-label="Ferramenta">
         <button type="button" class="tool" data-tool="break" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c3.5 0 6.500 2 7 4-2.500-1-5-1.200-7-.5M14 3c-2 1-3 2.500-3 4.500M11 7.500 3 20.500l1.500 1 8.500-13"/></svg>Quebrar</button>
         <button type="button" class="tool" data-tool="place" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM12 12l9-5M12 12 3 7M12 12v10"/></svg>Colocar</button>
       </div>
+      </div>
       <div class="hotbar" id="hotbar" aria-label="Blocos"></div>
     </div>
   </div>
+
+  <!-- controle para andar no celular -->
+  <div class="touchpad" aria-hidden="true">
+    <div class="stick" id="stick"><i></i></div>
+    <button type="button" class="jump" id="jumpBtn" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m5 13 7-7 7 7M12 6v13"/></svg></button>
+  </div>
+
+  <!-- fala do guia (aparece com o som ligado) -->
+  <div class="speech" id="speech" role="status"><span class="pixel">Guia</span><p></p></div>
+
+  <dialog class="win" id="winDialog" aria-labelledby="winTitle">
+    <img data-block="CRYSTAL" alt="">
+    <h2 id="winTitle">Você achou os 5 cristais!</h2>
+    <p>O capacete do guia agora é de cristal. Conte para o Cleiton que você explorou a ilha inteira.</p>
+    <a class="btn" id="winShare" href="#contato" target="_blank" rel="noopener">Contar no WhatsApp</a>
+    <div class="win__row">
+      <button type="button" class="chip" data-close-win>Continuar na ilha</button>
+      <button type="button" class="chip" id="huntAgain">Esconder de novo</button>
+    </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

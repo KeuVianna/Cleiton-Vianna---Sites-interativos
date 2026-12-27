@@ -3,7 +3,7 @@
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 
 export function createAudio() {
-  let ctx = null, master = null, sfxBus = null, night = 0, on = false;
+  let ctx = null, master = null, ducked = false, sfxBus = null, night = 0, on = false;
   let birdsGain, cricketsGain, windGain, waterGain, musicGain, timers = [];
 
   function noiseBuffer(sec, brown) {
@@ -112,7 +112,7 @@ export function createAudio() {
     try {
       if (!ctx) build();
       ctx.resume();
-      master.gain.setTargetAtTime(1, ctx.currentTime, 0.6);
+      master.gain.setTargetAtTime(ducked ? 0.4 : 1, ctx.currentTime, 0.6);
       schedule(chirp, 1500, 5000, () => night < 0.6);
       schedule(cricket, 250, 900, () => night > 0.45);
       schedule(note, 1800, 4200, () => true);
@@ -122,14 +122,14 @@ export function createAudio() {
   function sfx(kind, name) {
     if (!on || !ctx) return;
     const now = ctx.currentTime;
-    const len = kind === 'break' ? 0.16 : 0.09;
+    const len = kind === 'break' ? 0.16 : kind === 'step' ? 0.06 : 0.09;
     const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.2);
     const src = ctx.createBufferSource(); src.buffer = buf;
     const filt = ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.Q.value = 0.9;
     filt.frequency.value = /Vidro|Cristal/.test(name) ? 3200 : /Pedra|Tijolo|Concreto|Ouro/.test(name) ? 1500 : /Tábuas|Tronco/.test(name) ? 800 : 520;
-    const g = ctx.createGain(); g.gain.value = kind === 'break' ? 0.45 : 0.3;
+    const g = ctx.createGain(); g.gain.value = kind === 'break' ? 0.45 : kind === 'step' ? 0.09 : 0.3;
     src.connect(filt).connect(g).connect(sfxBus); src.start(now);
     if (kind === 'place') {
       const o = ctx.createOscillator(), og = ctx.createGain();
@@ -139,5 +139,33 @@ export function createAudio() {
     }
   }
 
-  return { setEnabled, setNight, sfx, get on() { return on; } };
+  // nota simples com subida ou descida de altura
+  function tone(type, f0, f1, at, len, vol) {
+    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(sfxBus); o.start(t); o.stop(t + len + 0.02);
+  }
+  function hiss(f0, f1, len, vol, type = 'bandpass') {
+    const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuffer(len, false); f.type = type; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    s.connect(f).connect(g).connect(sfxBus); s.start(t);
+  }
+  const FX = {
+    jump: () => tone('sine', 260, 520, 0, 0.13, 0.12),
+    whoosh: () => { hiss(300, 2600, 0.9, 0.35); tone('sine', 220, 880, 0, 0.7, 0.1); },
+    gem: () => [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, i * 0.07, 0.45, 0.16)),
+    win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, 0.35 + i * 0.12, 0.6, 0.18)),
+    boom: () => { hiss(900, 90, 0.9, 0.5, 'lowpass'); tone('sine', 130, 40, 0, 0.5, 0.35); },
+    photo: () => { hiss(4000, 3000, 0.04, 0.3); setTimeout(() => ctx && hiss(2500, 2000, 0.05, 0.3), 90); },
+    ovelha: () => { for (let i = 0; i < 6; i++) tone('sawtooth', i % 2 ? 330 : 380, i % 2 ? 380 : 330, i * 0.07, 0.09, 0.05); },
+    pato: () => { tone('sawtooth', 520, 330, 0, 0.12, 0.07); tone('sawtooth', 500, 310, 0.16, 0.13, 0.07); }
+  };
+  function fx(name) { if (on && ctx) FX[name]?.(); }
+  // abaixa o ambiente enquanto o guia fala
+  function duck(v) { ducked = v; if (on && ctx) master.gain.setTargetAtTime(v ? 0.4 : 1, ctx.currentTime, 0.2); }
+
+  return { setEnabled, setNight, sfx, fx, duck, get on() { return on; } };
 }

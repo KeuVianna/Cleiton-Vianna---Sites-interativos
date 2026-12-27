@@ -6,15 +6,21 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { makeAtlasTextures, tileUV, tileAverage, blockIcon, waterfallTexture } from './textures.js';
-import { World, B, DEF, SX, SY, SZ, CHUNK, PLACES, PEDESTALS, buildChunk } from './world.js';
+import { World, B, DEF, SX, SY, SZ, CHUNK, PLACES, PEDESTALS, WATER_Y, buildChunk } from './world.js';
 import { initUI, toast } from './ui.js';
 import { createAudio } from './audio.js';
 import { createAssembly } from './assemble.js';
 import { words, cascade, scramble } from './shared/motion.js';
+import { createPlayer } from './player.js';
+import { createHunt } from './hunt.js';
+import { createLife } from './life.js';
+import { createGallery } from './gallery.js';
+import { createGuide } from './guide.js';
 
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } } };
 const lowEnd = coarse || Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 8) <= 4;
 
 initUI();
@@ -25,6 +31,7 @@ scramble('.panel .eyebrow.pixel', { delay: 150, duration: 900 });
 cascade('.chips', { step: 50, delay: 250, y: 16 });
 cascade('.cards', { step: 80, delay: 200 });
 cascade('.services', { step: 70, delay: 200 });
+cascade('.steps', { step: 90, delay: 200 });
 cascade('.mag-grid', { step: 60, delay: 250 });
 
 // ---------- ícones dos blocos no HTML ----------
@@ -69,6 +76,18 @@ const { map, emissiveMap } = makeAtlasTextures(renderer.capabilities.getMaxAniso
 const timeU = { value: 0 };
 const matOpaque = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 1, vertexColors: true, roughness: 0.93, metalness: 0 });
 const matTrans = new THREE.MeshStandardMaterial({ map, vertexColors: true, transparent: true, roughness: 0.12, metalness: 0, depthWrite: false });
+// água: brilho em pixels que anda pela superfície (só nas faces que usam a textura de água)
+const waterUV = tileUV(DEF[B.WATER].tiles[0]);
+matTrans.onBeforeCompile = (sh) => {
+  sh.uniforms.uTime = timeU;
+  sh.vertexShader = 'varying vec3 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n    vW = position;');
+  sh.fragmentShader = 'uniform float uTime;\nvarying vec3 vW;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    if (vMapUv.x > ${waterUV[0].toFixed(5)} && vMapUv.x < ${waterUV[2].toFixed(5)} && vMapUv.y > ${waterUV[1].toFixed(5)} && vMapUv.y < ${waterUV[3].toFixed(5)}) {
+      vec2 q = floor(vW.xz * 8.0) / 8.0;
+      float r = sin(q.x * 2.1 + uTime * 1.3 + sin(q.y * 1.7 + uTime * 0.8) * 1.6) * sin(q.y * 2.4 - uTime * 1.1 + sin(q.x * 1.3) * 1.2);
+      diffuseColor.rgb = mix(diffuseColor.rgb * (0.92 + 0.12 * r), vec3(0.86, 0.96, 1.0), step(0.86, r) * 0.65);
+    }`);
+};
 const matPlant = new THREE.MeshStandardMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 });
 matPlant.onBeforeCompile = (sh) => {
   sh.uniforms.uTime = timeU;
@@ -79,8 +98,23 @@ matPlant.onBeforeCompile = (sh) => {
 };
 
 // ---------- o mundo ----------
-const world = new World(7);
+const world = new World(7, window.SITE_CONFIG?.clientes || []);
 world.generate();
+// o que a pessoa construiu fica salvo no aparelho (só as diferenças em relação à ilha original)
+const original = world.data.slice();
+const SAVE = 'ilha-blocos';
+try {
+  for (const [i, id] of JSON.parse(store.get(SAVE) || '[]')) if (i >= 0 && i < world.data.length && DEF[id]) world.data[i] = id;
+} catch (e) { /* começa da ilha original */ }
+let saveTimer = 0;
+function saveIsland() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const diff = [];
+    for (let i = 0; i < original.length; i++) if (original[i] !== world.data[i]) diff.push([i, world.data[i]]);
+    store.set(SAVE, JSON.stringify(diff));
+  }, 400);
+}
 const NCX = SX / CHUNK, NCZ = SZ / CHUNK;
 const chunks = [];
 for (let cz = 0; cz < NCZ; cz++) for (let cx = 0; cx < NCX; cx++) {
@@ -114,19 +148,27 @@ function rebuildAround(x, z) {
 // ---------- céu ----------
 const skyU = {
   top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, bottom: { value: new THREE.Color() },
-  sunColor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunGlow: { value: 1 }
+  sunColor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunGlow: { value: 1 }, uNight: { value: 0 }, uTime: timeU
 };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: `varying vec3 vDir;
     void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-  fragmentShader: `uniform vec3 top, horizon, bottom, sunColor, sunDir; uniform float sunGlow; varying vec3 vDir;
+  fragmentShader: `uniform vec3 top, horizon, bottom, sunColor, sunDir; uniform float sunGlow, uNight, uTime; varying vec3 vDir;
     void main(){
       vec3 d = normalize(vDir);
       float h = d.y;
       vec3 col = h > 0.0 ? mix(horizon, top, pow(smoothstep(0.0, 1.0, h), 0.55)) : mix(horizon, bottom, pow(smoothstep(0.0, 1.0, -h), 0.45));
       float s = max(dot(d, normalize(sunDir)), 0.0);
       col += sunColor * (pow(s, 900.0) * 6.0 + pow(s, 24.0) * 0.35 * sunGlow + pow(s, 4.0) * 0.12 * sunGlow);
+      // aurora em faixas de pixels, só à noite
+      if (uNight > 0.3 && h > 0.0) {
+        vec2 p = floor(vec2(atan(d.x, d.z) * 46.0, h * 60.0)) / vec2(46.0, 60.0);
+        float w = sin(p.x * 3.0 + uTime * 0.12) * 0.09 + sin(p.x * 7.0 - uTime * 0.2) * 0.04;
+        float band = smoothstep(0.0, 0.05, p.y - 0.13 - w) * (1.0 - smoothstep(0.05, 0.42, p.y - 0.13 - w));
+        float rays = 0.55 + 0.45 * sin(p.x * 31.0 + sin(p.x * 11.0 + uTime * 0.4) * 2.0);
+        col += mix(vec3(0.1, 0.85, 0.6), vec3(0.45, 0.25, 0.95), smoothstep(0.1, 0.45, p.y - w)) * band * rays * 0.34 * smoothstep(0.3, 1.0, uNight);
+      }
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -195,7 +237,7 @@ function makeCloud(x, y, z, w, d, shadow) {
   scene.add(m);
   clouds.push(m);
 }
-for (let i = 0; i < 9; i++) makeCloud(rand(-150, 150), rand(20, 32), rand(-120, 90), Math.floor(rand(4, 9)), Math.floor(rand(3, 6)), true);
+for (let i = 0; i < 9; i++) makeCloud(rand(-150, 150), rand(20, 32), rand(-130, -48), Math.floor(rand(4, 9)), Math.floor(rand(3, 6)), true);
 for (let i = 0; i < 16; i++) {
   const a = Math.random() * Math.PI * 2, r = rand(70, 190);
   makeCloud(Math.cos(a) * r, rand(-48, -36), Math.sin(a) * r, Math.floor(rand(6, 13)), Math.floor(rand(4, 9)), false);
@@ -327,10 +369,11 @@ if (!lowEnd) setupComposer();
 // ---------- câmera guiada pelo scroll ----------
 // pos/alvo em coordenadas de bloco; sx/sy deslocam a imagem para abrir espaço para o texto
 const KEYS = {
-  hero: { tgt: [31, 20, 31], dist: 118, az: 35, el: 31, sx: 0.2, sy: 0, msy: 0.24, mk: 0.72 },
+  hero: { tgt: [31, 20, 31], dist: 118, az: 35, el: 31, sx: 0.2, sy: 0, msy: 0.35, mk: 0.8 },
   sobre: { tgt: [15, 27, 30], dist: 50, az: 96, el: 29, sx: 0.22, sy: 0, msy: -0.2 },
   projetos: { tgt: [32, 28, 12], dist: 56, az: 4, el: 19, sx: 0.24, sy: 0, msy: -0.22 },
   faco: { tgt: [20.5, 25.5, 46], dist: 42, az: 28, el: 22, sx: -0.22, sy: 0, msy: -0.2 },
+  como: { tgt: [47, 23, 31], dist: 50, az: 62, el: 24, sx: 0.22, sy: 0, msy: -0.2 },
   contato: { tgt: [43.5, 32, 44.5], dist: 66, az: -42, el: 16, sx: 0.22, sy: 0, msy: -0.2 }
 };
 for (const k of Object.values(KEYS)) {
@@ -401,6 +444,7 @@ function setTimeOfDay(t) {
   hemi.color.copy(cTmp.copy(skyU.top.value).lerp(skyU.horizon.value, 0.5)).lerp(NIGHT_FILL, night * 0.7);
   hemi.groundColor.setRGB(0.32, 0.26, 0.22).lerp(skyU.bottom.value, 0.3).multiplyScalar(1 - 0.5 * night);
   night = L(a.night, b.night);
+  skyU.uNight.value = night;
   if (Math.abs(night - lastAudioNight) > 0.02) { lastAudioNight = night; audio.setNight(night); }
   starMat.opacity = smooth(0.35, 1, night);
   matOpaque.emissiveIntensity = 0.75 + night * 2.4;
@@ -438,9 +482,51 @@ function setTool(t) {
   document.querySelectorAll('[data-tool]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.tool === t)));
 }
 selectSlot(0);
+
+// ---------- som (sintetizado: ver src/audio.js) ----------
+const audio = createAudio();
+
+// ---------- moradores, guia, cristais e galeria ----------
+let padView = null; // ângulo da câmera durante o voo de um trampolim
+const life = createLife({ world, parent: worldGroup, reduceMotion, lowEnd });
+const player = createPlayer({
+  world, parent: worldGroup, reduceMotion,
+  onStep: (p) => { const id = world.get(Math.floor(p.x), Math.floor(p.y - 0.5), Math.floor(p.z)); audio.sfx('step', DEF[id].name); },
+  onLand: (p, f) => { const x = Math.floor(p.x), y = Math.floor(p.y - 0.5), z = Math.floor(p.z), id = world.get(x, y, z); if (id) { burst(x, y + 1, z, id, Math.round(5 + f * 9)); audio.sfx('place', DEF[id].name); } },
+  onJump: () => audio.fx('jump'),
+  onPad: (p) => { padView = p.view ?? null; audio.fx('whoosh'); },
+  onRespawn: () => toast('Você caiu da ilha e voltou para a praça.')
+});
+const hunt = createHunt({ world, parent: worldGroup, pads: player.pads, store, reduceMotion, lowEnd, onFound });
+const gallery = createGallery({ world, parent: worldGroup, maxAniso: renderer.capabilities.getMaxAnisotropy() });
+const guide = createGuide({ audio, onSpeak: () => player.wave(2.6) });
+function paintHunt() {
+  document.querySelectorAll('[data-gems]').forEach((el) => { el.textContent = `${hunt.count}/${hunt.total}`; });
+  if (hunt.count === hunt.total) player.crown(); else player.uncrown();
+}
+function onFound(n, total) {
+  paintHunt();
+  audio.fx('gem');
+  if (n < total) { toast(`Cristal ${n} de ${total}. ${hunt.hint()}`); return; }
+  audio.fx('win');
+  if (exploring) { setHour(keyList.length - 1); setWalk(false); } // abre a câmera para ver os fogos
+  hunt.fireworks(12, () => audio.fx('boom'));
+  player.wave(4);
+  guide.say('final');
+  setTimeout(() => { const d = $('#winDialog'); if (!d.open) d.showModal(); }, reduceMotion ? 300 : 6500);
+}
+paintHunt();
+{
+  const cfg = window.SITE_CONFIG || {}, a = $('#winShare');
+  if (cfg.whatsapp) a.href = `https://wa.me/${cfg.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Olá, Cleiton! Achei os 5 cristais da sua ilha e quero conversar sobre um site.')}`;
+  else a.hidden = true;
+}
+document.querySelectorAll('[data-close-win]').forEach((b) => b.addEventListener('click', () => $('#winDialog').close()));
+$('#huntAgain').addEventListener('click', () => { hunt.reset(); paintHunt(); $('#winDialog').close(); toast(`Cristais escondidos de novo. ${hunt.hint()}`); });
+
 // ---------- abertura: a ilha se monta com blocos voando de fora da tela ----------
 let assembly = null;
-const extras = [waterfall, beam, petalMesh, ...floaters];
+const extras = [waterfall, beam, petalMesh, ...floaters, life.group, player.avatar.root, hunt.group, gallery.group];
 if (!reduceMotion && scrollY < innerHeight * 0.4 && !location.hash.replace('#inicio', '')) {
   assembly = createAssembly({ world, map, materials: [matOpaque, matTrans, matPlant], parent: worldGroup, lowEnd });
   chunks.forEach((c) => { c.opaque.castShadow = false; });
@@ -450,6 +536,7 @@ if (!reduceMotion && scrollY < innerHeight * 0.4 && !location.hash.replace('#ini
 function assemblyDone() {
   chunks.forEach((c) => { c.opaque.castShadow = true; });
   extras.forEach((m) => { m.visible = m.userData.wasVisible; });
+  speakHere();
 }
 const camLocal = new THREE.Vector3();
 
@@ -468,6 +555,8 @@ function enterExplore() {
   document.documentElement.style.overflow = 'hidden';
   controls = new OrbitControls(camera, canvas);
   controls.target.copy(curTgt);
+  guide.stop();
+  setHour(lastT);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 8;
@@ -480,6 +569,7 @@ function enterExplore() {
 }
 function exitExplore() {
   if (!exploring) return;
+  setWalk(false, true);
   exploring = false;
   curPos.copy(camera.position);
   curTgt.copy(controls.target);
@@ -492,13 +582,255 @@ function exitExplore() {
 }
 document.querySelectorAll('[data-explore]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); enterExplore(); }));
 $('#exitExplore').addEventListener('click', exitExplore);
+
+// ---------- caminhar pela ilha ----------
+let walking = false, travel = null, camHeld = false, hour = 0, guideSpot = '';
+const camWant = new THREE.Vector3(), headPos = new THREE.Vector3(), step3 = new THREE.Vector3();
+const keys = new Set(), stick = { x: 0, y: 0 }, input = { x: 0, z: 0, run: false, jump: false };
+let jumpHeld = false;
+const hourEl = $('#hour');
+function setHour(t) { hour = t; hourEl.value = String(t); }
+hourEl.addEventListener('input', () => { hour = parseFloat(hourEl.value); });
+function flyCam(pos, tgt, sec, then) { controls.enabled = false; travel = { t: 0, sec: reduceMotion ? 0.01 : sec, p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, then }; }
+function setWalk(v, quiet) {
+  if (v === walking) return;
+  walking = v;
+  document.body.classList.toggle('walking', v);
+  document.querySelectorAll('[data-mode]').forEach((el) => el.setAttribute('aria-pressed', String((el.dataset.mode === 'walk') === v)));
+  keys.clear(); stick.x = stick.y = 0; jumpHeld = false;
+  lift = 0; camLen = 9; player.avatar.root.visible = true;
+  if (camHeld) { camera.position.copy(camWant); camHeld = false; }
+  player.control = v;
+  guideSpot = '';
+  if (v) {
+    document.activeElement?.blur();
+    headPos.copy(player.pos).add(OFF); headPos.y += 1.5;
+    step3.subVectors(camera.position, headPos).setY(0).normalize().multiplyScalar(9);
+    controls.minDistance = 0.1;
+    flyCam(headPos.clone().add(step3).add(new THREE.Vector3(0, 4.5, 0)), headPos.clone(), 1.7, () => { controls.minDistance = 3; controls.maxDistance = 18; controls.enablePan = false; });
+    guide.say('caminhar');
+    if (!quiet && hunt.count < hunt.total) toast(`Ache os cristais. ${hunt.hint()}`);
+  } else {
+    controls.maxDistance = 160; controls.minDistance = 8; controls.enablePan = true; travel = null; controls.enabled = true;
+    if (!quiet) { desired(0, wantPos, wantTgt, wantShift); flyCam(wantPos.clone(), wantTgt.clone(), 1.5); }
+  }
+}
+document.querySelectorAll('[data-mode]').forEach((el) => el.addEventListener('click', () => setWalk(el.dataset.mode === 'walk')));
+document.querySelectorAll('[data-walk]').forEach((el) => el.addEventListener('click', () => { enterExplore(); setWalk(true); }));
+const MOVE = { KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Space: 1, ShiftLeft: 1, ShiftRight: 1 };
+addEventListener('keydown', (e) => {
+  if (!walking || !MOVE[e.code] || e.ctrlKey || e.metaKey || e.altKey || $('#winDialog').open || e.target.closest?.('input, button, a')) return;
+  e.preventDefault(); keys.add(e.code);
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => { keys.clear(); jumpHeld = false; stick.x = stick.y = 0; });
+{
+  const pad = $('#stick'), nub = pad.firstElementChild;
+  let id = -1;
+  const move = (e) => {
+    const r = pad.getBoundingClientRect(), m = r.width / 2;
+    let x = (e.clientX - r.left - m) / (m * 0.75), y = (e.clientY - r.top - m) / (m * 0.75);
+    const l = Math.max(1, Math.hypot(x, y)); x /= l; y /= l;
+    stick.x = x; stick.y = y; nub.style.transform = `translate(${x * m * 0.6}px, ${y * m * 0.6}px)`;
+  };
+  const end = (e) => { if (e.pointerId !== id) return; id = -1; stick.x = stick.y = 0; nub.style.transform = ''; };
+  pad.addEventListener('pointerdown', (e) => { id = e.pointerId; pad.setPointerCapture(id); move(e); });
+  pad.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
+  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+  const j = $('#jumpBtn');
+  j.addEventListener('pointerdown', (e) => { j.setPointerCapture(e.pointerId); jumpHeld = true; });
+  for (const n of ['pointerup', 'pointercancel']) j.addEventListener(n, () => { jumpHeld = false; });
+}
+function readInput() {
+  const has = (...k) => k.some((c) => keys.has(c));
+  let r = (has('KeyD', 'ArrowRight') ? 1 : 0) - (has('KeyA', 'ArrowLeft') ? 1 : 0) + stick.x;
+  let f = (has('KeyW', 'ArrowUp') ? 1 : 0) - (has('KeyS', 'ArrowDown') ? 1 : 0) - stick.y;
+  const l = Math.max(1, Math.hypot(r, f)); r /= l; f /= l;
+  const a = Math.atan2(controls.target.x - camera.position.x, controls.target.z - camera.position.z);
+  input.x = Math.sin(a) * f - Math.cos(a) * r;
+  input.z = Math.cos(a) * f + Math.sin(a) * r;
+  input.run = has('ShiftLeft', 'ShiftRight') || Math.hypot(stick.x, stick.y) > 0.95;
+  input.jump = keys.has('Space') || jumpHeld;
+}
+// distância livre até o primeiro bloco, saindo da cabeça do boneco na direção da câmera
+function clearance(dir, len) {
+  for (let s = 0.4; s < len; s += 0.2) {
+    if (world.kind(Math.floor(controls.target.x - OFF.x + dir.x * s), Math.floor(controls.target.y - OFF.y + dir.y * s), Math.floor(controls.target.z - OFF.z + dir.z * s)) === 1) return Math.max(0.3, s - 0.35);
+  }
+  return len;
+}
+// com um bloco no caminho, a câmera sobe por cima dele; se não houver espaço, chega perto e vira primeira pessoa
+let lift = 0, camLen = 9;
+const liftDir = new THREE.Vector3();
+function lifted(k) {
+  const flat = Math.hypot(step3.x, step3.z) || 1e-3, el = Math.min(1.45, Math.atan2(step3.y, flat) + k);
+  return liftDir.set(step3.x / flat * Math.cos(el), Math.sin(el), step3.z / flat * Math.cos(el));
+}
+function pullCamera(dt) {
+  camWant.copy(camera.position); camHeld = true;
+  step3.subVectors(camWant, controls.target);
+  const len = step3.length();
+  step3.divideScalar(len);
+  let best = 0, bestLen = 0;
+  for (const k of [0, 0.3, 0.6, 0.9, 1.2]) {
+    const c = clearance(lifted(k), len);
+    if (c > bestLen + 0.5) { best = k; bestLen = c; }
+    if (c >= Math.min(len, 5)) break;
+  }
+  lift += (best - lift) * (1 - Math.exp(-dt * 6));
+  const free = clearance(lifted(lift), len);
+  camLen = free < camLen ? free : camLen + (free - camLen) * (1 - Math.exp(-dt * 5));
+  camera.position.copy(controls.target).addScaledVector(liftDir, camLen);
+  camera.lookAt(controls.target);
+  player.avatar.root.visible = camLen > 1.5;
+}
+function updateExplore(dt) {
+  if (camHeld) { camera.position.copy(camWant); camHeld = false; }
+  if (travel) {
+    travel.t = Math.min(1, travel.t + dt / travel.sec);
+    const e = travel.t * travel.t * (3 - 2 * travel.t);
+    camera.position.lerpVectors(travel.p0, travel.p1, e);
+    controls.target.lerpVectors(travel.t0, travel.t1, e);
+    camera.lookAt(controls.target);
+    if (travel.t >= 1) { const then = travel.then; travel = null; controls.enabled = true; then?.(); }
+    return;
+  }
+  if (walking) {
+    readInput();
+    headPos.copy(player.pos).add(OFF); headPos.y += 1.5;
+    step3.subVectors(headPos, controls.target).multiplyScalar(1 - Math.exp(-dt * 11));
+    controls.target.add(step3); camera.position.add(step3);
+    if (player.flying && padView !== null) {
+      step3.subVectors(camera.position, controls.target);
+      let da = (padView - Math.atan2(step3.x, step3.z)) % (Math.PI * 2);
+      if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
+      camera.position.copy(controls.target).add(step3.applyAxisAngle(up, da * (1 - Math.exp(-dt * 3))));
+    }
+    hunt.near(player.pos);
+  }
+  controls.update();
+  if (walking) pullCamera(dt);
+}
+
+// ---------- o guia em cada seção ----------
+const SPOTS = { hero: [32.5, 25, 34.5], sobre: [22.5, 25, 33.5], projetos: [41.4, 26, 14.6], faco: [22.5, 25, 48.3], como: [44.5, 22, 23.8], contato: [40.5, 25, 47.5] };
+function speakHere() { if (!exploring) guide.say(sections[Math.round(lastT)].dataset.scene); }
+function updateGuide() {
+  const i = Math.round(lastT), key = sections[i].dataset.scene;
+  if (walking || key === guideSpot || Math.abs(lastT - i) > 0.35) return;
+  player.goTo(SPOTS[key], !guideSpot);
+  guideSpot = key;
+  if (!exploring && (!assembly || assembly.done)) guide.say(key);
+}
+
+// ---------- a ilha é o menu: cada construção leva à sua seção ----------
+const SHORT = { sobre: 'Sobre', projetos: 'Projetos', faco: 'Serviços', como: 'Como funciona', contato: 'Contato' };
+const P = PLACES;
+const ZONES = [
+  { key: 'sobre', name: 'Cabana', box: [P.cabin.x0 - 1, P.cabin.z0 - 1, P.cabin.x1 + 1, P.cabin.z1 + 1, P.cabin.y], pin: [15.5, 36, 30.5] },
+  { key: 'projetos', name: 'Galeria', box: [P.gallery.x0 - 1, P.gallery.z - 1, P.gallery.x1 + 1, P.gallery.z + 5, P.gallery.y], pin: [32.5, 32.5, 11.5] },
+  { key: 'faco', name: 'Oficina', box: [P.workshop.x0 - 1, P.workshop.z0 - 1, P.workshop.x1 + 3, P.workshop.z1 + 2, P.workshop.y - 1], pin: [20.5, 32, 46.5] },
+  { key: 'contato', name: 'Farol', box: [P.lighthouse.x - 2, P.lighthouse.z - 2, P.lighthouse.x + 2, P.lighthouse.z + 2, P.lighthouse.y + 1], pin: [43.5, 45.5, 44.5] },
+  { key: 'como', name: 'Lago', pin: [49, 25.5, 30.5] }
+];
+const goSection = (key) => document.querySelector(`[data-scene="${key}"]`).scrollIntoView();
+// construção sob o ponteiro (só fora do modo explorar e longe da própria seção, onde o clique continua quebrando blocos)
+function zoneAt(h) {
+  if (exploring) return null;
+  const here = sections[Math.round(lastT)].dataset.scene;
+  let z = null;
+  if (h) z = ZONES.find((q) => q.box && h.x >= q.box[0] && h.z >= q.box[1] && h.x <= q.box[2] && h.z <= q.box[3] && h.y >= q.box[4]);
+  if (!z) {
+    // o lago: a água não é atingida pelo raio dos blocos, então testa o plano dela
+    const o = ray.ray.origin, d = ray.ray.direction, t = (WATER_Y + 0.88 + OFF.y - o.y) / d.y;
+    if (t > 0 && (!h || t < h.t) && world.kind(Math.floor(o.x + d.x * t - OFF.x), WATER_Y, Math.floor(o.z + d.z * t - OFF.z)) === 3) z = ZONES[4];
+  }
+  return z && z.key !== here ? z : null;
+}
+const pinsEl = $('#pins');
+const pins = ZONES.map((z) => {
+  const a = document.createElement('a');
+  a.href = `#${z.key}`;
+  a.innerHTML = '<b class="pixel"></b><span></span>';
+  a.firstChild.textContent = z.name; a.lastChild.textContent = SHORT[z.key];
+  pinsEl.appendChild(a);
+  return { a, z, at: W(...z.pin) };
+});
+let pinsOn = false;
+function updatePins(zone) {
+  const on = !exploring && !dive && lastT < 0.3 && (!assembly || assembly.done);
+  if (on !== pinsOn) { pinsOn = on; pinsEl.classList.toggle('is-on', on); }
+  if (!on) return;
+  camera.updateMatrixWorld();
+  for (const p of pins) {
+    vA.copy(p.at).project(camera);
+    p.a.style.transform = `translate(${((vA.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - vA.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
+    p.a.classList.toggle('is-on', p.z === zone);
+  }
+}
+
+// ---------- entrar num projeto: a câmera mergulha no quadro ----------
+let dive = null;
+function openSite(i) {
+  const p = gallery.panels[i], href = p.site.href;
+  if (p.site.client) { open(href, '_blank', 'noopener'); return; }
+  if (href[0] === '#') { if (exploring) exitExplore(); document.querySelector(href).scrollIntoView(); return; }
+  if (reduceMotion || !p.g.visible) { location.href = href; return; }
+  if (dive) return;
+  if (exploring) exitExplore();
+  guide.stop(); audio.fx('whoosh');
+  gallery.highlight(-1);
+  dive = { t: 0, p0: curPos.clone(), t0: curTgt.clone(), at: p.base.clone().add(OFF), href };
+  document.documentElement.classList.add('diving');
+}
+document.querySelectorAll('.card:not(.card--client)').forEach((card, i) => {
+  card.addEventListener('pointerenter', () => gallery.highlight(i));
+  card.addEventListener('pointerleave', () => gallery.highlight(-1));
+  const a = card.querySelector('.btn-site');
+  a.addEventListener('focus', () => gallery.highlight(i));
+  a.addEventListener('blur', () => gallery.highlight(-1));
+  a.addEventListener('click', (e) => {
+    const s = gallery.panels[i]?.site;
+    if (!s || a.getAttribute('href') !== s.href || s.href[0] === '#' || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); openSite(i);
+  });
+});
+// voltar do projeto pelo botão do navegador
+addEventListener('pageshow', (e) => { if (e.persisted) { dive = null; document.documentElement.classList.remove('diving'); } });
+
+// ---------- foto ----------
+$('#photoBtn').addEventListener('click', () => {
+  const sel = selection.visible; selection.visible = false;
+  if (composer) composer.render(); else renderer.render(scene, camera);
+  selection.visible = sel;
+  const cv = document.createElement('canvas'); cv.width = canvas.width; cv.height = canvas.height;
+  const c = cv.getContext('2d'), u = Math.max(14, Math.round(Math.min(cv.width, cv.height) * 0.028));
+  c.drawImage(canvas, 0, 0);
+  c.font = `400 ${u}px Silkscreen, monospace`; c.fillStyle = '#fff'; c.shadowColor = 'rgba(8,14,40,.7)'; c.shadowBlur = u * 0.6;
+  c.fillText('Ilha de Cleiton Vianna', u * 1.4, cv.height - u * 1.4);
+  audio.fx('photo');
+  document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
+  cv.toBlob(async (blob) => {
+    if (!blob) { toast('Não deu para salvar a foto neste navegador.'); return; }
+    const file = new File([blob], 'minha-ilha.png', { type: 'image/png' });
+    if (coarse && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Foto salva.');
+  }, 'image/png');
+});
 $('#resetIsland').addEventListener('click', () => {
   world.generate();
   chunks.forEach(rebuild);
+  gallery.check();
+  store.set(SAVE, '[]');
   toast('A ilha voltou ao original.');
 });
 addEventListener('keydown', (e) => {
-  if (!exploring) return;
+  if (!exploring || $('#winDialog').open) return;
   if (e.key === 'Escape') exitExplore();
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= HOTBAR.length) { selectSlot(n - 1); setTool('place'); }
@@ -506,9 +838,6 @@ addEventListener('keydown', (e) => {
   if (e.key === 'e' || e.key === 'E') setTool('place');
 });
 
-// ---------- som (sintetizado, sem arquivos: ver src/audio.js) ----------
-const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } } };
-const audio = createAudio();
 const soundBtn = $('#soundBtn');
 function paintSound() {
   soundBtn.setAttribute('aria-pressed', String(audio.on));
@@ -516,7 +845,7 @@ function paintSound() {
   soundBtn.classList.toggle('is-on', audio.on);
 }
 paintSound();
-soundBtn.addEventListener('click', () => { audio.setEnabled(!audio.on); store.set('ilha-som', audio.on ? 'on' : 'off'); paintSound(); });
+soundBtn.addEventListener('click', () => { audio.setEnabled(!audio.on); if (audio.on) speakHere(); else guide.stop(); store.set('ilha-som', audio.on ? 'on' : 'off'); paintSound(); });
 // quem já ligou o som antes: volta a tocar no primeiro toque/clique (o navegador exige um gesto)
 if (store.get('ilha-som') === 'on') {
   const resume = (e) => { if (!soundBtn.contains(e.target) && !audio.on) { audio.setEnabled(true); paintSound(); } };
@@ -538,6 +867,20 @@ function pick(clientX, clientY) {
 let brokeOnce = false;
 function act(clientX, clientY, mode) {
   const h = pick(clientX, clientY);
+  const maxT = h ? h.t : 400;
+  // cristais, moradores, guia e quadros vêm antes dos blocos
+  const gem = hunt.gems.find((g) => { if (!g.visible || !hunt.visible) return false; const x = ray.intersectObject(g.children[0], false)[0]; return x && x.distance < maxT; });
+  if (gem) { hunt.collect(gem.userData.i); return; }
+  const animal = life.group.visible && life.poke(ray, maxT);
+  if (animal) { audio.fx(animal); return; }
+  if (!walking) {
+    const me = ray.intersectObject(player.avatar.root, true)[0];
+    if (me && me.distance < maxT) { player.wave(); audio.fx('jump'); if (exploring) setWalk(true); else toast('Entre em “Explorar” para caminhar comigo.'); return; }
+  }
+  const panel = gallery.group.visible ? gallery.hit(ray, maxT) : -1;
+  if (panel >= 0) { openSite(panel); return; }
+  const zone = zoneAt(h);
+  if (zone) { goSection(zone.key); return; }
   if (!h) return;
   if (mode === 'break') {
     if (h.y <= 1) return;
@@ -545,6 +888,7 @@ function act(clientX, clientY, mode) {
     const above = world.get(h.x, h.y + 1, h.z);
     if (DEF[above].kind === 4) world.set(h.x, h.y + 1, h.z, B.AIR);
     rebuildAround(h.x, h.z);
+    gallery.check(); saveIsland();
     burst(h.x, h.y, h.z, h.id);
     sfx('break', h.id);
     if (!exploring && !brokeOnce) { brokeOnce = true; toast('Bloco quebrado! Em “Explorar” você também constrói.'); }
@@ -552,11 +896,12 @@ function act(clientX, clientY, mode) {
     const x = h.x + h.nx, y = h.y + h.ny, z = h.z + h.nz;
     if (x < 0 || z < 0 || y < 0 || x >= SX || z >= SZ || y >= SY) return;
     const k = DEF[world.get(x, y, z)].kind;
-    if (k === 1 || k === 2) return;
+    if (k === 1 || k === 2 || (walking && player.overlaps(x, y, z))) return;
     const id = HOTBAR[slot];
     world.set(x, y, z, id);
     if (DEF[world.get(x, y + 1, z)].kind === 4 && DEF[id].kind === 1) world.set(x, y + 1, z, B.AIR);
     rebuildAround(x, z);
+    gallery.check(); saveIsland();
     burst(x, y, z, id, 6);
     sfx('place', id);
   }
@@ -618,6 +963,9 @@ lastT = scrollT();
 desired(lastT, curPos, curTgt, curShift);
 let lastNow = performance.now();
 let elapsed = 0;
+const tipEl = $('#tip');
+let tipText = '';
+let tod = lastT, hoverPanel = -1, hoverZone = null;
 const lookTmp = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
 
 function applyShift(s) {
@@ -633,7 +981,9 @@ function frame() {
   timeU.value = elapsed;
 
   if (!exploring) lastT = scrollT();
-  setTimeOfDay(lastT);
+  if (exploring) tod += (hour - tod) * (1 - Math.exp(-dt * 3)); else tod += (lastT - tod) * (1 - Math.exp(-dt * 8));
+  setTimeOfDay(tod);
+  updateGuide();
 
   if (!exploring) {
     desired(lastT, wantPos, wantTgt, wantShift);
@@ -652,10 +1002,18 @@ function frame() {
     curPos.lerp(wantPos, k);
     curTgt.lerp(wantTgt, k);
     curShift.lerp(wantShift, k);
+    if (dive) {
+      dive.t += dt / 0.95;
+      const e = Math.min(1, dive.t) ** 2;
+      curPos.lerpVectors(dive.p0, vA.copy(dive.at).add(vB.set(0, 0, 2.2)), e);
+      curTgt.lerpVectors(dive.t0, dive.at, Math.min(1, e * 2.2));
+      curShift.multiplyScalar(1 - Math.min(1, e * 1.6));
+      if (dive.t >= 1 && dive.href) { const href = dive.href; dive.href = null; location.href = href; }
+    }
     camera.position.copy(curPos);
     camera.lookAt(curTgt);
   } else {
-    controls.update();
+    updateExplore(dt);
     curShift.lerp(wantShift.set(0, 0), 1 - Math.exp(-dt * 4));
   }
   applyShift(curShift);
@@ -667,7 +1025,11 @@ function frame() {
   // bloco sob o cursor
   if (pointerOnCanvas && pointerType === 'mouse' && !down) {
     hit = pick(mouse.cx, mouse.cy);
-    if (hit) {
+    const over = gallery.group.visible ? gallery.hit(ray, hit ? hit.t : 400) : -1;
+    if (over !== hoverPanel) { hoverPanel = over; gallery.highlight(over); }
+    hoverZone = over < 0 ? zoneAt(hit) : null;
+    if (over >= 0 || hoverZone) { selection.visible = false; canvas.style.cursor = 'pointer'; }
+    else if (hit) {
       const tx = exploring && tool === 'place' ? hit.x + hit.nx : hit.x;
       const ty = exploring && tool === 'place' ? hit.y + hit.ny : hit.y;
       const tz = exploring && tool === 'place' ? hit.z + hit.nz : hit.z;
@@ -675,8 +1037,18 @@ function frame() {
       selection.visible = true;
       canvas.style.cursor = 'pointer';
     } else { selection.visible = false; canvas.style.cursor = exploring ? 'grab' : ''; }
-  } else selection.visible = false;
+  } else { selection.visible = false; hoverZone = null; if (hoverPanel >= 0) { hoverPanel = -1; gallery.highlight(-1); } }
 
+  if (!assembly || assembly.done) {
+    player.update(dt, elapsed, input, vA.copy(camera.position).sub(OFF));
+    life.update(dt, elapsed, night, renderer.domElement.height / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / 2);
+    hunt.update(dt, elapsed);
+    gallery.update(dt, night);
+  }
+  updatePins(hoverZone);
+  const tip = hoverPanel >= 0 ? `Abrir ${gallery.panels[hoverPanel].site.name}` : hoverZone && !pinsOn ? `${hoverZone.name}: ${SHORT[hoverZone.key]}` : '';
+  if (tip !== tipText) { tipText = tip; if (tip) tipEl.textContent = tip; tipEl.classList.toggle('is-on', !!tip); }
+  if (tip) tipEl.style.transform = `translate(${mouse.cx + 16}px, ${mouse.cy + 18}px)`;
   // nuvens
   for (const c of clouds) {
     c.position.x += c.userData.speed * dt;
@@ -738,6 +1110,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   document.documentElement.classList.add('ready');
   assembly?.start(performance.now() + 150);
   scramble('.hero .eyebrow.pixel', { delay: assembly ? 1500 : 300, duration: 1000 });
+  gallery.load();
   setTimeout(() => $('#loader')?.remove(), 900);
 }));
 addEventListener('load', measure);
@@ -745,3 +1118,7 @@ document.fonts?.ready.then(measure);
 
 // pausa quando a aba não está visível
 document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : frame));
+
+
+// ajuda para testes: abra o site com ?debug
+if (new URLSearchParams(location.search).has('debug')) window.ilha = { player, hunt, gallery, life, world, camera, keys, setHour, openSite, get fps() { return perfN / Math.max(0.01, perfT); }, info: renderer.info };
