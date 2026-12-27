@@ -15,7 +15,7 @@ function contactLinks() {
   const cfg = window.SITE_CONFIG || {};
   const url = (v, base) => (/^https?:\/\//.test(v) ? v : base + v.replace(/^@/, ''));
   const make = {
-    whatsapp: (v) => `https://wa.me/${v.replace(/\D/g, '')}?text=${encodeURIComponent(cfg.mensagemWhatsapp || '')}`,
+    whatsapp: (v, msg) => `https://wa.me/${v.replace(/\D/g, '')}?text=${encodeURIComponent(msg || cfg.mensagemWhatsapp || '')}`,
     instagram: (v) => url(v, 'https://instagram.com/'),
     github: (v) => url(v, 'https://github.com/'),
     email: (v) => `mailto:${v}`
@@ -23,7 +23,7 @@ function contactLinks() {
   let missing = false;
   document.querySelectorAll('[data-key]').forEach((a) => {
     const v = (cfg[a.dataset.key] || '').trim();
-    if (v) { a.href = make[a.dataset.key](v); return; }
+    if (v) { a.href = make[a.dataset.key](v, a.dataset.msg); return; }
     missing = true;
     a.classList.add('is-soon');
     a.removeAttribute('target');

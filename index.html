@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Cleiton Vianna — Sites interativos</title>
+  <title>Cleiton Vianna — Sites interativos e vídeos</title>
   <meta name="claude:search" content="Portfólio 3D interativo em português, no estilo de jogo de blocos (voxel). Uma ilha flutuante feita de blocos, com cabana, galeria de projetos, oficina, farol, lago e cachoeira, cerejeiras com pétalas caindo e nuvens de blocos. A câmera voa pela ilha conforme o scroll e o dia vira noite até o contato. Dá para quebrar blocos clicando e, no modo explorar, girar a ilha e construir com uma barra de blocos.">
-  <meta name="description" content="Portfólio de Cleiton Vianna, criador de sites interativos em 3D: uma ilha de blocos que você explora, quebra e constrói.">
+  <meta name="description" content="Portfólio de Cleiton Vianna, que cria sites interativos em 3D, animações e vídeos para redes sociais. Explore a ilha de blocos e assista aos trabalhos.">
   <meta name="theme-color" content="#0B1020">
-  <meta property="og:title" content="Cleiton Vianna — Sites interativos">
-  <meta property="og:description" content="Uma ilha de blocos em 3D que você pode explorar, quebrar e construir.">
+  <meta property="og:title" content="Cleiton Vianna — Sites interativos e vídeos">
+  <meta property="og:description" content="Sites em 3D, animações e edição de vídeo. Entre na ilha e veja os trabalhos.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 58 18v28L32 60 6 46V18z' fill='%2338BDF8'/%3E%3Cpath d='M32 4 58 18 32 32 6 18z' fill='%23B5ECFF'/%3E%3Cpath d='M32 32v28L6 46V18z' fill='%231C86C4'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,6 +35,7 @@
     <nav class="nav__links" aria-label="Seções">
       <a href="#sobre">Sobre</a>
       <a href="#projetos">Projetos</a>
+      <a href="#videos">Vídeos</a>
       <a href="#faco">Serviços</a>
       <a href="#contato">Contato</a>
     </nav>
@@ -49,12 +50,13 @@
     <!-- ===== 1. ABERTURA ===== -->
     <section class="sec sec--hero" id="inicio" data-scene="hero" aria-labelledby="titulo">
       <div class="hero">
-        <p class="eyebrow pixel" data-reveal>Portfólio · Sites interativos</p>
+        <p class="eyebrow pixel" data-reveal>Sites interativos · Vídeos</p>
         <h1 id="titulo" class="hero__title" data-reveal>Cleiton<br><span>Vianna</span></h1>
-        <p class="hero__lead" data-reveal>Eu crio sites em 3D que você pode tocar, girar e até quebrar. Esta ilha foi construída bloco por bloco, com código.</p>
+        <p class="hero__lead" data-reveal>Eu crio sites em 3D que você pode tocar, girar e até quebrar, como esta ilha. Também crio e edito vídeos para o seu negócio.</p>
         <div class="hero__ctas" data-reveal>
-          <a class="btn" href="#projetos">Ver projetos</a>
-          <a class="btn btn--ghost" href="#explorar" data-explore><img data-block="GRASS" alt="">Explorar a ilha</a>
+          <a class="btn" href="#projetos">Ver sites</a>
+          <a class="btn btn--ghost" href="#videos">Ver vídeos</a>
+          <a class="btn btn--ghost" href="#explorar" data-explore><img data-block="GRASS" alt="">Explorar</a>
         </div>
         <ul class="hints" data-reveal>
           <li><span class="key">↓</span>Role para voar pela ilha</li>
@@ -70,9 +72,10 @@
         <p class="eyebrow pixel"><span>01</span> Sobre</p>
         <h2 id="sobreTitulo">Cada site é um pequeno mundo.</h2>
         <p>Eu sou o Cleiton e faço páginas que reagem a quem visita: acompanham o mouse, o toque e a rolagem, com profundidade, luz e movimento. Em vez de um folheto digital, uma experiência que as pessoas lembram.</p>
-        <p>Este portfólio é a prova. A ilha, a luz do dia virando noite, as pétalas, a cachoeira: tudo é gerado em código, sem vídeo e sem imagens prontas.</p>
+        <p>Este portfólio é a prova. A ilha, a luz do dia virando noite, as pétalas, a cachoeira: tudo é gerado em código.</p>
+        <p>Também faço vídeo, do roteiro à edição final: anúncio, animação e humor para redes sociais.</p>
         <ul class="chips">
-          <li>Three.js</li><li>WebGL</li><li>JavaScript</li><li>HTML e CSS</li><li>GSAP</li>
+          <li>Three.js</li><li>WebGL</li><li>JavaScript</li><li>HTML e CSS</li><li>GSAP</li><li>Animação 3D</li><li>Edição de vídeo</li>
         </ul>
       </div>
     </section>
@@ -129,24 +132,66 @@
       </div>
     </section>
 
-    <!-- ===== 4. O QUE EU FAÇO ===== -->
+    <!-- ===== 4. VÍDEOS ===== -->
+    <section class="sec sec--left sec--wide" id="videos" data-scene="videos" aria-labelledby="videosTitulo">
+      <div class="panel panel--films" data-reveal>
+        <p class="eyebrow pixel"><span>03</span> Vídeos</p>
+        <h2 id="videosTitulo">Vídeos que eu crio e edito</h2>
+        <p>Animação, anúncio e humor para redes sociais. Toque para assistir com som.</p>
+        <!--
+          COMO ADICIONAR UM VÍDEO: copie um <li> e troque os três arquivos em assets/videos/
+          (nome.mp4 = vídeo inteiro, nome-previa.mp4 = 6 s sem som, nome.jpg = capa).
+        -->
+        <ul class="vids">
+          <li><a class="vid" href="assets/videos/tem-horario.mp4" data-previa="assets/videos/tem-horario-previa.mp4" data-sobre="O barbeiro tenta terminar um corte e o celular não deixa. Roteiro, desenho, narração e som.">
+            <span class="vid__img"><img src="assets/videos/tem-horario.jpg" alt="" width="432" height="768" loading="lazy" decoding="async"><span class="vid__play" aria-hidden="true"></span></span>
+            <span class="vid__tag pixel">Humor animado</span><h3>Tem horário?</h3></a></li>
+          <li><a class="vid" href="assets/videos/papai-noel.mp4" data-previa="assets/videos/papai-noel-previa.mp4" data-sobre="História original da série “Nessa cidade”, com personagens e cidade em 3D.">
+            <span class="vid__img"><img src="assets/videos/papai-noel.jpg" alt="" width="432" height="768" loading="lazy" decoding="async"><span class="vid__play" aria-hidden="true"></span></span>
+            <span class="vid__tag pixel">Animação 3D</span><h3>O Papai Noel entalado</h3></a></li>
+          <li><a class="vid" href="assets/videos/feijoada.mp4" data-previa="assets/videos/feijoada-previa.mp4" data-sobre="Anúncio de restaurante montado com cenas geradas por IA, trilha e ritmo de comercial.">
+            <span class="vid__img"><img src="assets/videos/feijoada.jpg" alt="" width="432" height="768" loading="lazy" decoding="async"><span class="vid__play" aria-hidden="true"></span></span>
+            <span class="vid__tag pixel">Anúncio</span><h3>Feijoada do Eidão</h3></a></li>
+          <li><a class="vid" href="assets/videos/guerreiro-raposa.mp4" data-previa="assets/videos/guerreiro-raposa-previa.mp4" data-sobre="Curta com clima de cinema: um guerreiro, uma raposa e uma escolha difícil.">
+            <span class="vid__img"><img src="assets/videos/guerreiro-raposa.jpg" alt="" width="432" height="768" loading="lazy" decoding="async"><span class="vid__play" aria-hidden="true"></span></span>
+            <span class="vid__tag pixel">Animação 3D</span><h3>O Guerreiro e a Raposa</h3></a></li>
+          <li><a class="vid" href="assets/videos/foto-do-servico.mp4" data-previa="assets/videos/foto-do-servico-previa.mp4" data-sobre="O marceneiro procura uma foto do armário e só acha foto do cachorro.">
+            <span class="vid__img"><img src="assets/videos/foto-do-servico.jpg" alt="" width="432" height="768" loading="lazy" decoding="async"><span class="vid__play" aria-hidden="true"></span></span>
+            <span class="vid__tag pixel">Humor animado</span><h3>Tem foto do serviço?</h3></a></li>
+          <li><a class="vid" href="assets/videos/amistoso.mp4" data-previa="assets/videos/amistoso-previa.mp4" data-sobre="Chamada de jogo beneficente com arrecadação de alimentos, no ritmo de abertura de futebol.">
+            <span class="vid__img"><img src="assets/videos/amistoso.jpg" alt="" width="432" height="768" loading="lazy" decoding="async"><span class="vid__play" aria-hidden="true"></span></span>
+            <span class="vid__tag pixel">Anúncio</span><h3>Amistoso beneficente</h3></a></li>
+          <li><a class="vid" href="assets/videos/guindaste.mp4" data-previa="assets/videos/guindaste-previa.mp4" data-sobre="O Davi explica, em 3D, como o guindaste cresce junto com o prédio.">
+            <span class="vid__img"><img src="assets/videos/guindaste.jpg" alt="" width="432" height="768" loading="lazy" decoding="async"><span class="vid__play" aria-hidden="true"></span></span>
+            <span class="vid__tag pixel">Vídeo explicativo</span><h3>Como o guindaste sobe?</h3></a></li>
+          <li><a class="vid" href="assets/videos/barbearia.mp4" data-previa="assets/videos/barbearia-previa.mp4" data-sobre="Vídeo curto que mostra o agendamento no site da Barbearia Araújo.">
+            <span class="vid__img"><img src="assets/videos/barbearia.jpg" alt="" width="432" height="768" loading="lazy" decoding="async"><span class="vid__play" aria-hidden="true"></span></span>
+            <span class="vid__tag pixel">Anúncio</span><h3>Marquei meu corte</h3></a></li>
+        </ul>
+        <a class="btn" data-key="whatsapp" data-msg="Olá, Cleiton! Vi seus vídeos no site e quero conversar sobre um vídeo." href="#contato" target="_blank" rel="noopener">Quero um vídeo</a>
+      </div>
+    </section>
+
+    <!-- ===== 5. O QUE EU FAÇO ===== -->
     <section class="sec sec--right" id="faco" data-scene="faco" aria-labelledby="facoTitulo">
-      <div class="panel" data-reveal>
-        <p class="eyebrow pixel"><span>03</span> O que eu faço</p>
-        <h2 id="facoTitulo">Quatro blocos de construção</h2>
+      <div class="panel panel--wide" data-reveal>
+        <p class="eyebrow pixel"><span>04</span> O que eu faço</p>
+        <h2 id="facoTitulo">Seis blocos de construção</h2>
         <ul class="services">
           <li><img data-block="GRASS" alt=""><div><h3>Mundos em 3D</h3><p>Cenas em WebGL que rodam direto no navegador, no computador e no celular.</p></div></li>
           <li><img data-block="CRYSTAL" alt=""><div><h3>Animações de scroll</h3><p>A rolagem vira o controle: a câmera viaja, a luz muda, os elementos surgem.</p></div></li>
           <li><img data-block="LAMP" alt=""><div><h3>Interação</h3><p>Coisas que respondem ao mouse e ao toque, como os blocos desta ilha.</p></div></li>
           <li><img data-block="SCR2" alt=""><div><h3>Landing pages</h3><p>Páginas rápidas, com movimento que guia o olhar até o botão que importa.</p></div></li>
+          <li><img data-block="PINK" alt=""><div><h3>Criação de vídeos</h3><p>Roteiro, animação, narração e som. Você não precisa gravar nada.</p></div></li>
+          <li><img data-block="PLANKS" alt=""><div><h3>Edição de vídeos</h3><p>Você manda o que gravou e recebe pronto pra postar: corte, legenda, trilha e volume ajustado.</p></div></li>
         </ul>
       </div>
     </section>
 
-    <!-- ===== 5. CONTATO ===== -->
+    <!-- ===== 6. CONTATO ===== -->
     <section class="sec sec--left" id="contato" data-scene="contato" aria-labelledby="contatoTitulo">
       <div class="panel" data-reveal>
-        <p class="eyebrow pixel"><span>04</span> Contato</p>
+        <p class="eyebrow pixel"><span>05</span> Contato</p>
         <h2 id="contatoTitulo" class="contact__title">Vamos construir o <span>seu</span>?</h2>
         <p>O farol está aceso. Escolha o canal que for melhor para você.</p>
         <div class="mag-grid">
@@ -171,6 +216,19 @@
       </footer>
     </section>
   </main>
+
+  <!-- ===== Janela do vídeo ===== -->
+  <dialog class="player" id="player" aria-labelledby="playerTitle">
+    <div class="player__in">
+      <video id="playerVideo" controls playsinline preload="none"></video>
+      <div class="player__info">
+        <h2 id="playerTitle"></h2>
+        <p id="playerText"></p>
+        <a class="btn" id="playerWant" href="#contato" target="_blank" rel="noopener">Quero um vídeo assim</a>
+      </div>
+      <button type="button" class="chip player__close" id="playerClose" aria-label="Fechar o vídeo">Fechar <span aria-hidden="true">✕</span></button>
+    </div>
+  </dialog>
 
   <!-- ===== Modo explorar ===== -->
   <div class="explore" id="exploreUI" hidden>

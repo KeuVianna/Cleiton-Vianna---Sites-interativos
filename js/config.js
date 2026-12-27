@@ -12,5 +12,5 @@ window.SITE_CONFIG = {
   instagram: "cleitonsvianna",
   github: "KeuVianna",
   email: "csousa.cv86@gmail.com",
-  mensagemWhatsapp: "Olá, Cleiton! Vi seu portfólio e quero conversar sobre um site."
+  mensagemWhatsapp: "Olá, Cleiton! Vi seu portfólio e quero conversar sobre um projeto."
 };

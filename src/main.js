@@ -10,6 +10,8 @@ import { World, B, DEF, SX, SY, SZ, CHUNK, PLACES, PEDESTALS, buildChunk } from 
 import { initUI, toast } from './ui.js';
 import { createAudio } from './audio.js';
 import { createAssembly } from './assemble.js';
+import { initVideos } from './videos.js';
+import { createTelao } from './telao.js';
 import { words, cascade, scramble } from './shared/motion.js';
 
 const $ = (s) => document.querySelector(s);
@@ -18,12 +20,14 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const lowEnd = coarse || Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 8) <= 4;
 
 initUI();
+initVideos();
 
 // movimento de entrada dos painéis (ver src/shared/motion.js)
 words('.panel h2');
 scramble('.panel .eyebrow.pixel', { delay: 150, duration: 900 });
 cascade('.chips', { step: 50, delay: 250, y: 16 });
 cascade('.cards', { step: 80, delay: 200 });
+cascade('.vids', { step: 60, delay: 200 });
 cascade('.services', { step: 70, delay: 200 });
 cascade('.mag-grid', { step: 60, delay: 250 });
 
@@ -330,6 +334,7 @@ const KEYS = {
   hero: { tgt: [31, 20, 31], dist: 118, az: 35, el: 31, sx: 0.2, sy: 0, msy: 0.24, mk: 0.72 },
   sobre: { tgt: [15, 27, 30], dist: 50, az: 96, el: 29, sx: 0.22, sy: 0, msy: -0.2 },
   projetos: { tgt: [32, 28, 12], dist: 56, az: 4, el: 19, sx: 0.24, sy: 0, msy: -0.22 },
+  videos: { tgt: [47, 41, 25], dist: 42, az: 62, el: 7, sx: 0.27, sy: 0, msy: -0.29, mk: 1.25 },
   faco: { tgt: [20.5, 25.5, 46], dist: 42, az: 28, el: 22, sx: -0.22, sy: 0, msy: -0.2 },
   contato: { tgt: [43.5, 32, 44.5], dist: 66, az: -42, el: 16, sx: 0.22, sy: 0, msy: -0.2 }
 };
@@ -368,6 +373,10 @@ function desired(t, outPos, outTgt, outShift) {
     outShift.set(a.sx + (b.sx - a.sx) * f, a.sy + (b.sy - a.sy) * f);
   }
 }
+
+// ---------- celular gigante da seção de vídeos ----------
+const telaoI = sections.findIndex((s) => s.dataset.scene === 'videos');
+const telao = telaoI < 0 ? null : createTelao(worldGroup, KEYS.videos.tgt, KEYS.videos.az);
 
 // ---------- ciclo do dia (acompanha as seções) ----------
 const SKY = [
@@ -677,6 +686,7 @@ function frame() {
     } else { selection.visible = false; canvas.style.cursor = exploring ? 'grab' : ''; }
   } else selection.visible = false;
 
+  if (telao) telao.update(dt, elapsed, exploring ? 0 : smooth(0.75, 0.2, Math.abs(lastT - telaoI)), reduceMotion);
   // nuvens
   for (const c of clouds) {
     c.position.x += c.userData.speed * dt;
@@ -744,4 +754,10 @@ addEventListener('load', measure);
 document.fonts?.ready.then(measure);
 
 // pausa quando a aba não está visível
-document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : frame));
+let vendoVideo = false;
+const paintLoop = () => { lastNow = performance.now(); renderer.setAnimationLoop(document.hidden || vendoVideo ? null : frame); };
+document.addEventListener('visibilitychange', paintLoop);
+// com um vídeo aberto, a ilha para de desenhar e o som dela silencia
+let somAntes = false;
+addEventListener('vitrine:abriu', () => { vendoVideo = true; somAntes = audio.on; if (somAntes) audio.setEnabled(false); paintLoop(); });
+addEventListener('vitrine:fechou', () => { vendoVideo = false; if (somAntes) audio.setEnabled(true); paintLoop(); });

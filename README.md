@@ -2,7 +2,7 @@
 
 Uma ilha flutuante feita de blocos, em 3D (Three.js). A câmera voa pela ilha conforme o scroll, e o dia vira noite até a seção de contato. Clicar num bloco quebra o bloco; no **modo Explorar** dá para girar a ilha e construir.
 
-Tudo é gerado em código: o terreno, as construções, as texturas em pixel art, o céu, as nuvens, a cachoeira, as pétalas e os sons. Não há imagens nem vídeos.
+Tudo é gerado em código: o terreno, as construções, as texturas em pixel art, o céu, as nuvens, a cachoeira, as pétalas e os sons. Só a vitrine de vídeos usa arquivos prontos (`assets/videos/`).
 
 ## Publicar no GitHub Pages
 Site no ar: https://keuvianna.github.io/Cleiton-Vianna---Sites-interativos/
@@ -18,6 +18,7 @@ O site publicado **não precisa de build**: `js/app.js` já vem pronto. Para tes
 |---|---|
 | WhatsApp, Instagram, GitHub, e-mail | `js/config.js` |
 | Projetos (título, texto, tags, link "Ver site") | cartões `<li class="card">` em `index.html` (há um comentário explicando) |
+| Vídeos (arquivos, título, texto) | itens `<li>` da lista `.vids` em `index.html` e a pasta `assets/videos/` |
 | Textos | `index.html` |
 | Cores e fontes da interface | variáveis `:root` no topo de `css/style.css` |
 
@@ -35,6 +36,8 @@ npm run watch     # gera de novo a cada alteração
 | `src/world.js` | a geração da ilha, os blocos, as construções (cabana, galeria, oficina, farol, praça "CV"), as árvores e a malha com sombreamento |
 | `src/textures.js` | as texturas em pixel art de cada bloco e os ícones isométricos |
 | `src/main.js` | cena, luzes, céu, ciclo do dia (`SKY`), câmera de cada seção (`KEYS`), modo explorar, sons |
+| `src/videos.js` | a vitrine de vídeos: prévia sem som e janela do vídeo inteiro |
+| `src/telao.js` | o celular gigante de blocos que mostra as capas |
 | `src/ui.js` | links de contato, botões magnéticos, avisos, barra de progresso |
 
 - **Câmera de cada seção:** em `KEYS` (`src/main.js`), cada seção tem um alvo (`tgt`, em coordenadas de bloco), a distância, o ângulo (`az`, `el`) e o deslocamento da imagem (`sx` no computador, `msy` no celular) para abrir espaço para o texto.
