@@ -229,7 +229,7 @@ const beamMat = new THREE.ShaderMaterial({
   vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
     void main(){ vUv = uv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
   fragmentShader: `uniform float uOpacity; uniform vec3 uColor; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-    void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(1.0 - vUv.y, 1.6) * pow(f, 1.4) * uOpacity; gl_FragColor = vec4(uColor * a, a); }`
+    void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(max(1.0 - vUv.y, 0.0), 1.6) * pow(f, 1.4) * uOpacity; gl_FragColor = vec4(uColor * a, a); }`
 });
 const beamGeo = new THREE.CylinderGeometry(6, 0.35, 60, 28, 1, true);
 beamGeo.translate(0, 30, 0);
